@@ -1,0 +1,37 @@
+# This file is the entry point to configure your own services.
+# Files in the packages/ subdirectory configure your dependencies.
+
+# Put parameters here that don't need to change on each machine where the app is deployed
+# https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
+parameters:
+    brochures_directory: '%kernel.project_dir%/public/uploads/images'
+    webroot_doc: '%kernel.project_dir%/public/webroot/docs/'
+    webroot_ent: '%kernel.project_dir%/public/webroot/Entreprises/'
+    webroot_emploi: '%kernel.project_dir%/public/webroot/emploi/'
+    absence: '%kernel.project_dir%/public/webroot/absence/'
+    pdfs_directory: '%kernel.project_dir%/public/uploads/pdfs'
+    customization_directory: '%kernel.project_dir%/public/uploads/customization'  # ← ADD THIS
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        bind:
+            string $projectDir: '%kernel.project_dir%'
+            string $customizationDirectory: '%customization_directory%'
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Kernel.php'
+
+    App\Service\FileUploader:
+        arguments:
+            $targetDirectory: '%brochures_directory%'
+
+
+            
+    # add more service definitions when explicit configuration is needed
+    # please note that last definitions always *replace* previous ones

@@ -1,0 +1,233 @@
+﻿
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <style>
+        .page-break { page-break-before: always; }
+
+			div{
+				font-family : "Times New Roman", Arial, Verdana, Sans-serif;
+			}
+			table{
+				font-family : "Times New Roman", Arial, Verdana, Sans-serif;
+			}
+
+		  .table {
+			font-family : "Times New Roman", Arial, Verdana, Sans-serif;
+            width: 100%;
+            margin: 20px auto;
+            border-collapse: collapse;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Table header styling */
+        .th {
+            background-color: #e0e0e0;
+            color: black;
+            padding: 5px;
+            text-align: center;
+			border: 1px solid black;
+        }
+
+        /* Table cell styling */
+        .td {
+            border: 1px solid black;
+            padding: 8px;
+            text-align: left;
+			text-align: center;
+        }
+
+    </style>
+</head>
+<body>
+
+  {%  set past_pe = [] %}
+
+
+
+  {% for c in calendrier %}
+    {% for p in pe %}
+
+		{% if p.id == c.programmeemploifc.id  and p.id not in past_pe %}
+
+	                                        {%  set t_days = 0 %}
+											{%  set t_brute = 0 %}
+											{%  set t_net = 0 %}
+		                                  
+	  <div style="width: 100%">
+	   <div style="width:40%; display:inline-block;text-align:left; text-justify: inter-word;font-size: 20px;padding-bottom : 25px;">
+              Université Abdelmalek Essaadi<br>
+               Ecole Nationale des Sciences Appliquées<br>
+               B.P: 1818 - Tanger
+          </div>
+		  
+           <div style="width:19%; display:inline-block; text-justify: inter-word;font-size: 18px;padding-bottom : 25px;">
+     
+          </div>
+          <div style="width:40%; display:inline-block;text-align:right; text-justify: inter-word;font-size: 20px;padding-bottom : 25px;">
+               جامعة عبد المالك السعدي <br>
+               المدرسة الوطنية للعلوم التطبيقية
+                <br>طنجة  B.P : 1818
+          </div>
+          
+         
+    </div>	
+
+ {#   <div class="label_fichier" style="width:40%; display:inline-block;text-align:right;padding-right:-40px;">
+	Tanger le, {{ "now"|date("d/m/Y") }}
+	</div><br><br> #}
+
+<div style="width: 100% ; text-align:center;padding-bottom : 0px;">
+					<h3 > ETAT DES INDEMNITES COMPLEMENTAIRES </h3>
+</div>
+
+<div style="width: 100% ; text-align:center;padding-bottom : 25px;">
+					<h3 > LIEES AUX FORMATIONS CONTINUES</h3>
+</div>
+
+<table>
+<tr><td>Présenté Par :</td> <td>{{c.personnel.nom}} {{c.personnel.prenom}}</td></tr>
+
+{% if c.personnel.gradeId is not null %}
+<tr><td>Grade ou Diplome :</td> <td> {{c.personnel.gradeId.designationFR}}</td> </tr>
+{% else %}
+<tr><td>Grade ou Diplome :</td> <td> {{c.personnel.diplomeId.designationFR}}</td> </tr>
+{% endif %}
+
+
+<tr><td>Nature de presentation :</td> <td>Enseignement</td></tr>
+</table>
+				
+				
+						
+					<div class="contenu_fichier"><br>
+					<p>Programme d'Emploi No : <span style="font-weight:bold;">{{p.id}} / {{p.annee}} {{p.intitule}}</span>  </p>
+
+
+
+					<table class="table">
+							<tr>
+							<th class="th">Date</th>
+							<th class="th">Nbre de jours</th>
+							<th class="th">Montant Brut  (DH)</th>
+							<th class="th">Taux Net (DH) </th>
+							<th class="th">IR %</th>
+							<th class="th">Net à payer	 (DH)</th>
+							</tr>
+
+									{% for cc in calendrier %}
+								     {% for pp in pe %}
+										{% if pp.id == cc.programmeemploifc.id and pp.id == p.id %}
+                                   <tr>
+								   <td class="td"> {{cc.datedebut|date("d/m/Y") }} à {{cc.datefin|date("d/m/Y") }} </td>
+
+										{% set diff = cc.datefin|date("U") - cc.datedebut|date("U") %}
+										{% set days = (diff / (60 * 60 * 24) ) + 1 %}
+										{% set days = days | round(0)  %}
+
+										{% set net = (indeminite - (indeminite * (ir * 0.01))) * days %}
+                                        {% set brute = indeminite * days  %}
+
+										{% set net = net | round(2)  %}
+										{% set brute = brute | round(2)  %}
+
+										    {%  set somme_days = [] %}
+											{%  set somme_brute = [] %}
+											{%  set somme_net = [] %}
+
+										
+
+										{% set somme_days = somme_days | merge([days]) %}
+										{% set somme_brute = somme_brute | merge([brute]) %}
+										{% set somme_net = somme_net | merge([net]) %}
+										
+								   <td class="td"> {{days | round(0) }} </td>
+								   <td class="td"> {{ brute | round(2) }} </td>
+								   <td class="td"> {{net | round(2) }} </td>
+								   <td class="td"> {{ir}} </td>
+								   <td class="td"> {{net | round(2) }}</td>
+
+
+									{% for i in somme_days %}
+	                                     {% set t_days = t_days + i %}
+                                     {% endfor %}
+
+									 {% for k in somme_brute %}
+	                                     {% set t_brute = t_brute + k %}
+                                     {% endfor %}
+
+									 {% for j in somme_net %}
+	                                     {% set t_net = t_net + j %}
+                                     {% endfor %}
+
+                                     {% set t_net = t_net | round(2)  %}
+								   </tr>
+
+										{% endif %} 
+								     {% endfor %}
+									{% endfor %}
+
+<tr> 
+<td class="td" style="background-color: #e0e0e0;color:black;font-weight:bold;font-size:18px">Totale</td> 
+
+<td class="td" style="background-color: #e0e0e0;color:black;font-weight:bold;font-size:18px;">{{t_days| round(0) }}</td> 
+<td class="td" style="background-color: #e0e0e0;color:black;font-weight:bold;font-size:18px;">{{t_brute| round(2) }}</td> 
+<td class="td"  style="background-color: #e0e0e0;color:black;font-weight:bold;font-size:18px;"> {{t_net| round(2) }}</td> 
+<td class="td" style="background-color: black;color:black;">   </td> 
+<td class="td" style="background-color: #e0e0e0;color:black;font-weight:bold;font-size:18px;"> {{t_net| round(2) }}</td> 
+
+</tr>
+					</table>
+
+
+
+              <div style="width: 100% ; font-weight:bold;margin-top: 20px; text-align:center;">
+             Arrêté le présent état à la somme de 							
+              </div>
+          <div style="width: 100% ; font-weight:bold;margin-top: 20px; text-align:center;">
+
+            {% set parts = t_net|split('.')%}
+
+         {% if parts[0] is defined %}   {{ parts[0] |format_spellout_number }} Dirhams {% endif  %}  {% if parts[1] is defined %} et {{ parts[1] |format_spellout_number }} Centimes  {% endif  %}					
+              </div>
+
+
+
+         <div>
+              <div style="width: 100% ; font-weight:bold;margin-top: 40px;">
+                  <div style="width:33%; display:inline-block;text-align:left; text-justify: inter-word;font-size: 17px;">
+                     SOUS ORDONNATEUR
+                </div>
+                
+				 <div style="width:33%; display:inline-block;text-align:center; text-justify: inter-word;font-size: 17px;">
+                    RESPONSABLE DE LA FORMATION
+
+                </div>
+
+              <div style="width:33%; display:inline-block;text-align:right; text-justify: inter-word;font-size: 17px;">
+                   INTERESSE
+                </div>
+              </div>
+        </div>
+
+
+			<!-- Page break to start a new page -->
+			<div class="page-break"></div>
+
+			{% set past_pe = past_pe | merge([p.id]) %}
+
+		{% endif %} 
+
+
+
+	{% endfor %} 
+ {% endfor %} 
+
+  
+
+
+
+
+
+</body>
+</html>

@@ -1,0 +1,112 @@
+
+{% extends 'template.html.twig' %}
+
+{% block title %}{{'list_personel_cal'|trans}}{% endblock %}
+
+{% block body %}
+
+
+				<!--breadcrumb-->
+				  <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
+        <div class="breadcrumb-title pe-3">{{'scolariteFC'|trans}}</div>
+              <div class="ps-3">
+                <nav aria-label="breadcrumb">
+                  <ol class="breadcrumb mb-0 p-0">
+                    <li class="breadcrumb-item"><a href="javascript:;"><i class="bi bi-calendar-week"></i></a></li>
+                        <li class="breadcrumb-item active" aria-current="page">{{'list_personel_cal'|trans}} {{'pour_annee_exerc'|trans}} <span class="span_annee" style="color:red;font-weight:bold;"></span></li>
+                  </ol>
+                </nav>
+              </div>
+         </div>
+				<hr/>  
+	<div class="card">
+		<div class="card-body">
+				{% include "flaches.html.twig" %}
+
+<div class="table-responsive">
+
+
+  <div class="col-12 col-lg-3 col-6 col-md-3">
+  <label for="annee">{{'select_annee_exerc'|trans}}</label>
+           <select class="form-select" name="annee" id="annee_select" >
+    {% set annee_exerc = "now"|date("Y") %}
+    {% for year in (annee_exerc - 20)..annee_exerc %}
+        <option value="{{ year }}" >{{ year }}</option>
+    {% endfor %}
+</select>
+
+
+  </div>
+
+
+  
+							<table id="example" class="table table-striped table-bordered" style="text-align:center !important ; " >
+								<thead>
+									<tr>
+	
+											
+							        	<th style="text-align:center !important ; ">{{'nom'|trans}}</th>	
+                                        <th style="text-align:center !important ; ">{{'prenom'|trans}}</th>
+									{# 	<th style="text-align:center !important ; ">{{'email'|trans}}</th>		 #}
+					
+					
+
+										<th style="text-align:center !important ; ">{{'op'|trans}}</th>		
+
+									
+									</tr>
+								</thead>
+								<tbody>
+
+						
+
+								  {% for personnel in personnels %}
+            <tr>
+
+	
+			<td>{{ personnel.nom }}</td>
+
+			<td>{{ personnel.prenom }}</td>
+		{# 	<td>{{ personnel.idUser.email }}</td> #}
+	
+
+                <td> 
+
+                    <div class="table-actions fs-6">
+
+
+					          <a class="cal_url" href="{{ path('calendrier_fc', {'id': personnel.id , 'annee_exerc': 'X' }) }}" class="text-primary" data-bs-toggle="tooltip" data-bs-placement="bottom" aria-label="Views">  <span class="" style="color:red;font-weight:bold;"></span>   <i class="bi bi-calendar-week"></i></a> &nbsp; 
+					
+                            
+                 </div>
+					
+                </td>
+
+
+				
+            </tr>
+       
+        {% endfor %}
+								</tbody>
+							
+							</table>
+						</div>
+             <a class=" cal_url btn btn btn-success px-4" href="{{ path('app_p_new_vac') }}"> + {{'new_vac'|trans}} </a>
+
+					</div>
+
+
+
+
+				</div>
+
+    <a class="btn btn btn-primary px-4" style="margin:5px;" href="{{ app.request.headers.get('referer') }}">  {{'back'|trans}} </a> 
+ 
+
+
+{% endblock %}
+
+{% block javascripts %}
+    {{parent()}}
+    {{ encore_entry_script_tags('annee_select_index_fc_cal') }} 
+{% endblock %}

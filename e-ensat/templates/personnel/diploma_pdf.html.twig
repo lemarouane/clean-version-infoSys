@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1123">
+    <title>Habilitation Universitaire - التأهيل الجامعي</title>
+    <style>
+        /* Reset and base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Times New Roman', 'Noto Sans Arabic', Times, serif;
+            line-height: 1.5;
+            background-color: white;
+            color: black;
+            width: 1123px; /* A4 landscape width (297mm at 96dpi) */
+            margin: 0 auto;
+            letter-spacing: 0.3px;
+        }
+
+        .container {
+            max-width: 1123px;
+            margin: 0 auto;
+            padding: 20mm 21mm 0 0;
+            max-height: 794px; /* A4 landscape height to prevent second page */
+            overflow: hidden;
+        }
+
+        /* Header styles */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            margin-top: -2em;
+        }
+
+        .arabic-title {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 0px;
+            letter-spacing: 1.2px;
+        }
+
+        .french-title {
+            font-size: 32px;
+            font-weight: bold;
+            letter-spacing: 1.7px;
+            margin-top: -6px;
+        }
+
+        /* Main content layout */
+        .content-wrapper {
+            display: table;
+            width: 100%;
+            table-layout: fixed;
+            max-height: 660px;
+            gap: 90px;
+        }
+
+        .column {
+            display: table-cell;
+            width: 50%;
+            vertical-align: top;
+        }
+
+        /* French column (left) */
+        .french-column {
+            text-align: left;
+            letter-spacing: 0.6px;
+            padding-left: 30px;
+        }
+
+        /* Arabic column (right) */
+        .arabic-column {
+            text-align: right;
+            direction: rtl;
+            padding-left: 35px;
+            letter-spacing: 0.7px;
+            padding-right: 30px;
+        }
+
+        /* Mirror alignment for corresponding sections */
+        .french-column p, .arabic-column p {
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+        }
+
+        .french-column p:nth-child(1), .arabic-column p:nth-child(1),
+        .french-column p:nth-child(2), .arabic-column p:nth-child(2),
+        .french-column p:nth-child(3), .arabic-column p:nth-child(3),
+        .french-column p:nth-child(4), .arabic-column p:nth-child(4),
+        .french-column p:nth-child(5), .arabic-column p:nth-child(5) {
+            height: auto;
+            margin-top: -1em;
+        }
+
+        /* Paragraph styles */
+        p {
+            margin-bottom: -2rem;
+            font-size: 11px;
+            letter-spacing: 0.3px;
+            word-spacing: 0.5px;
+        }
+
+        /* List styles */
+        ul {
+            margin-bottom: 10px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .french-column ul {
+            list-style-type: disc;
+            list-style-position: outside;
+            padding-left: 25px;
+            margin-top: -3em;
+        }
+
+        .arabic-column ul {
+            list-style-type: disc;
+            list-style-position: outside;
+            padding-right: 25px;
+            margin-top: -3em;
+        }
+
+        li {
+            margin-bottom: 0px;
+            font-size: 11px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            letter-spacing: 0.3px;
+            word-spacing: 0.5px;
+        }
+
+        .french-column li {
+            text-align: left;
+            justify-content: flex-start;
+            letter-spacing: 0.8px;
+        }
+
+        .arabic-column li {
+            text-align: right;
+            justify-content: flex-start;
+            letter-spacing: 0.7px;
+        }
+
+        /* Habilitation declaration */
+        .habilitation-declaration {
+            margin-top: 0;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Signature section */
+        .signature-section {
+            margin-top: calc(10px + ({{ jury_members|length }} * 30px)); /* Dynamic positioning */
+            margin-right: 10em;
+            margin-left: 5em;
+            width: auto;
+            text-align: center;
+        }
+
+        .signature-section p {
+            font-size: 11px;
+            margin-bottom: 15px; /* Reduced from 5px */
+            letter-spacing: 0.6px;
+            min-height: 30px; /* Reduced from 20px */
+        }
+
+        .signature-title {
+            font-weight: bold;
+            padding: 0;
+            font-size: 11px;
+            display: block;
+            line-height: 1;
+            letter-spacing: 0.6px;
+            min-height: 30px; /* Reduced from 20px */
+        }
+
+        .arabic-inline {
+            direction: rtl;
+            unicode-bidi: embed;
+            margin-right: 5px;
+            letter-spacing: 0.7px;
+        }
+
+        .french-inline {
+            direction: ltr;
+            unicode-bidi: embed;
+            margin-left: 5px;
+            letter-spacing: 0.6px;
+        }
+
+        /* Enhanced spacing for important text elements */
+        strong {
+            letter-spacing: 0.6px;
+        }
+
+        .name-text {
+            letter-spacing: 0.6px;
+            word-spacing: 1px;
+        }
+
+        .variable-text {
+            letter-spacing: 1.2px !important;
+            word-spacing: 1px !important;
+        }
+
+        .arabic-column .variable-text {
+            letter-spacing: 1.4px !important;
+        }
+
+        .french-column .variable-text {
+            letter-spacing: 1.2px !important;
+        }
+
+        .arabic-text-fix {
+            unicode-bidi: embed;
+            letter-spacing: 0.9px !important;
+            white-space: nowrap;
+            display: inline-block;
+        }
+
+        /* Force landscape orientation */
+        @page {
+            size: A4 landscape;
+            margin: 15mm 10mm;
+        }
+
+        /* Ensure layout for print */
+        @media print {
+            body {
+                width: 1123px;
+                min-height: 794px;
+                padding: 15mm 10mm;
+                margin: 0;
+                letter-spacing: 0.3px;
+            }
+            .container {
+                max-width: 1123px;
+                padding: 15mm 10mm 10mm 10mm;
+                max-height: 794px;
+                overflow: hidden;
+            }
+            .content-wrapper {
+                display: table !important;
+                width: 100% !important;
+                table-layout: fixed !important;
+                max-height: 660px !important;
+            }
+            .column {
+                display: table-cell !important;
+                width: 50% !important;
+                max-width: 540px !important;
+                vertical-align: top !important;
+            }
+            .french-column {
+                letter-spacing: 0.6px !important;
+            }
+            .arabic-column {
+                letter-spacing: 0.7px !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 class="arabic-title">التأهيل الجامعي</h1>
+            <h1 class="french-title">Habilitation Universitaire</h1>
+        </header>
+        
+        <main>
+            <div class="content-wrapper">
+                <!-- Left column (French) -->
+                <div class="column french-column">
+                    <p>- Vu le décret n° 2-23-545 du 15 moharrem 1445 (02 août 2023) portant statut particulier du corps des enseignants-chercheurs de l'enseignement supérieur notamment son article 17 ;</p>
+                    <p>- Vu le décret n° 02-04-89 du 18 rabii II 1425 (7 juin 2004) fixant la vocation des établissements universitaires, les cycles des études supérieures et les diplômes nationaux conformes, tel qu'il a été modifié et complété;</p>
+                    <p>- Vu le décret n° 2-01-338 du 12 rabii II 1422 (4 juillet 2001) modifiant et complétant le décret <br> n° 2-96-794 du 11 chaoual 1417 (19 février 1997) fixant les conditions et les modalités d'organisation de l'habilitation universitaire.</p>
+                    <p>- Vu les travaux présentés par <span class="variable-text">{{ genre == 'F' ? 'Mme.' : 'M.' }} {{ nom ~ ' ' ~ prenom }}</span> <strong class="variable-text">{{ designation_fr }}</strong> à l'Ecole Nationale des Sciences Appliquées de Tanger, <strong>Université Abdelmalek Essaâdi-Tétouan</strong>, né(e) le <span class="variable-text">{{ birth_date|date('d/m/Y') }}</span> à <span class="variable-text">{{ province_fr }}</span>, portant la Carte Nationale d'Identité N° <span class="variable-text">{{ CIN }}</span> ;</p>
+                    <p style="margin-top: 15px;">
+                        {% set french_months = {
+                            'January': 'Janvier',
+                            'February': 'Février',
+                            'March': 'Mars',
+                            'April': 'Avril',
+                            'May': 'Mai',
+                            'June': 'Juin',
+                            'July': 'Juillet',
+                            'August': 'Août',
+                            'September': 'Septembre',
+                            'October': 'Octobre',
+                            'November': 'Novembre',
+                            'December': 'Décembre'
+                        } %}
+                        - Vu les délibérations tenues le <strong class="variable-text">{{ date|date('d') }} {{ french_months[date|date('F')] }} {{ date|date('Y') }}</strong> &nbsp;par le jury d'habilitation composé des membres :
+                    </p>
+                    <ul>
+                        {% for jury in jury_members %}
+                            <li><span class="variable-text">Pr. {{ jury.juryNomFr ~ ' ' ~ jury.juryPrenomFr }}</span>&nbsp; PES&nbsp; à&nbsp; <span class="variable-text">{{ jury.etablissement }}</span>.</li>
+                        {% endfor %}
+                    </ul>
+                    <p class="habilitation-declaration">Le Directeur de l'Ecole Nationale des Sciences Appliquées de Tanger déclare que <span class="variable-text">{{ genre == 'F' ? 'Mme.' : 'M.' }} {{ nom ~ ' ' ~ prenom }}</span> est titulaire de <strong>l'Habilitation Universitaire, spécialité {{ specialite }}</strong></p>
+                    <div class="signature-section">
+                        <p>Fait à Tanger le <span class="variable-text">{{ current_date|date('d/m/Y') }}</span></p>
+                        <p class="signature-title">Le Président de l'Université <span class="arabic-inline">رئيس الجامعة</span></p>
+                    </div>
+                </div>
+                
+                <!-- Right column (Arabic) -->
+                <div class="column arabic-column">
+                    <p>- بناء على المرسوم رقم 2.23.545 الصادر في 15 من محرم 1445 (02 غشت 2023) في شأن النظام الأساسي الخاص بهيئة الأساتذة الباحثين بالتعليم العالي ولاسيما المادة 17 منه؛</p>
+                    <p>- وبناء على المرسوم رقم 2.04.89 الصادر في 18 ربيع الثاني 1425 الموافق (7 يونيو 2004) بتحديد اختصاص <span class="arabic-text-fix">بالمؤسسات الجامعية </span> وأسلاك الدراسات العليا وكذا الشهادات الوطنية المطابقة، كما جرى تغييره وتتميمه؛</p>
+                    <p>- وبناء على المرسوم رقم 2.01.338 الصادر في 12 ربيع الثاني 1422 (4 يوليوز 2001)؛ المغير والمتمم للمرسوم رقم 2.96.794 الصادر بتاريخ 11 شوال 1417 (19 فبراير 1997) المحدد للشروط والإجراءات المتعلقة بتنظيم التأهيل الجامعي.</p>
+                    <p>- وبناء على الأعمال المنجزة التي تقدم بها <span class="variable-text">{{ genre == 'F' ? 'السيدة' : 'السيد' }} {{ nom_arabe ~ ' ' ~ prenom_arabe }}</span> <strong class="variable-text">{{ designation_ar }}</strong> بالمدرسة الوطنية للعلوم التطبيقية بطنجة <strong>جامعة عبد المالك السعدي تطـوان</strong>، المزداد في <span class="variable-text">{{ birth_date|date('d/m/Y') }}</span> بـ <span class="variable-text">{{ province_ar }}</span> والحامل للبطاقة الوطنية للتعريف رقم <span class="variable-text">{{ CIN }}</span> ؛</p>
+                    <p style="margin-top: 15px;">
+                        {% set arabic_months = [
+                            'يناير', 'فبراير', 'مارس', 'أبريل', 'ماي', 'يونيو',
+                            'يوليوز', 'غشت', 'شتنبر', 'أكتوبر', 'نونبر', 'دجنبر'
+                        ] %}
+                        - وبنـاء على مداولات لجنة التأهيل الجامعي المنعقدة بتاريـخ <strong class="variable-text">{{ date|date('d') }} {{ arabic_months[date|date('n') - 1] }} {{ date|date('Y') }}</strong> والمكونة مـن الأعضاء:
+                    </p>
+                    <ul>
+                        {% for jury in jury_members %}
+                            <li><span class="variable-text">ذ. {{ jury.juryNomArabe ~ ' ' ~ jury.juryPrenomArabe }}</span> أ.ت.ع بـ <span class="variable-text">{{ jury.etablissementArabe }}</span>.</li>
+                        {% endfor %}
+                    </ul>
+                    <p class="habilitation-declaration">يشهد مدير المدرسة الوطنية للعلوم التطبيقية بطنجة أن <span class="variable-text">{{ genre == 'F' ? 'السيدة' : 'السيد' }} {{ nom_arabe ~ ' ' ~ prenom_arabe }}</span> قد أحرز على <strong>التأهيل الجماعي في تخصص {{ specialiteArabe }}</strong>.</p>
+                    <div class="signature-section">
+                        <p>حرر بطنجة في: <span class="variable-text">{{ current_date|date('d/m/Y') }}</span></p>
+                        <p class="signature-title">المدير <span class="french-inline">Le Directeur</span></p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

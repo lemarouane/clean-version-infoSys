@@ -1,0 +1,151 @@
+   <!--breadcrumb-->
+            <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
+              <div class="breadcrumb-title pe-3">{{'scolariteFC'|trans}}</div>
+              <div class="ps-3">
+                <nav aria-label="breadcrumb">
+                  <ol class="breadcrumb mb-0 p-0">
+                    <li class="breadcrumb-item"><a href="javascript:;"><i class="bi bi-calendar-week"></i></a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">{{'cal_gen_edit'|trans}}</li>
+                  </ol>
+                </nav>
+              </div>
+         
+            </div>
+            <!--end breadcrumb-->
+
+              <div class="row">
+                 <div class="col-lg-12 mx-auto">
+                   {% include "flaches.html.twig" %}
+                  <div class="card">
+                   
+                    <div class="card-body">
+                       <div class="row g-3">
+
+                      <div class="col-12 col-lg-6">
+
+
+                            <div class="card shadow-none bg-light border">
+                              <div class="card-body">
+                                                   <div class="card-header py-2 bg-transparent">
+                  <h6 class="mb-0">{{'cal_dem'|trans}}</h6> 
+                </div>
+                                  <div class="row g-3">
+                                 {{ form_start(form ,{ 'attr' : { 'class' : 'row g-3' }}) }}
+
+                            {% if filiere_fc is empty %}
+
+                                 <div class="col-12">
+                                 <label for="fccalendrier_filierefc">{{'select_filiere_fc'|trans}}</label>
+                                     {{ form_widget(form.filierefc ,{ 'attr' : { 'class' : 'form-select ' }}) }} 
+                                </div>
+
+                                    <div class="col-12">
+                                     {{ form_row(form.programmeemploifc ,{ 'attr' : { 'class' : 'form-select ' }}) }} 
+                                    </div>
+
+                                
+                                {% else %}
+              
+                                   <div class="col-12">
+                                     {{ form_row(form.programmeemploifc ,{ 'attr' : { 'class' : 'form-select ' }}) }} 
+                                    </div>
+                                {% endif %}
+                             
+
+                            <div class="col-12">
+                              {{ form_row(form.datedebut,{ 'attr' : { 'class' : 'form-control  js-dateDebutAutorisation' }}) }} 
+                            </div>
+                            <div class="col-12">
+                               {{ form_row(form.datefin,{ 'attr' : { 'class' : 'form-control js-dateFinAutorisation'  }}) }}
+                            </div>
+                            <div class="col-12">
+                              <div class="d-grid">
+                              
+                                <button type='submit' class="btn btn btn-success px-4"> {{'save'|trans}} </button> 
+                                
+                              </div>
+                            </div>
+                           {{ form_row(form._token) }}
+                           {{ form_end(form , {'render_rest': false}) }}
+
+                           
+                                  </div><!--end row-->
+                              </div>
+                              
+                            </div>  
+
+    <a class="btn btn btn-primary px-4" style="margin:5px;" href="{{ app.request.headers.get('referer') }}">  {{'back'|trans}} </a> 
+
+
+
+
+
+
+
+                
+
+                                  </div><!--end row-->
+                              </div>
+                            </div>  
+
+
+
+
+
+
+
+
+
+                        </div>
+
+
+
+
+
+
+
+
+
+
+
+                        
+                       </div><!--end row-->
+                     </div>
+         
+
+              {% block javascripts %}
+       
+
+  
+      <script src="{{ asset('uploads/js/jquery-3.6.0.min.js') }}"></script>         
+      <script src="{{ asset('uploads/js/moment-with-locales.min.js')}}"></script>
+      <script src="{{ asset('uploads/js/bootstrap-material-datetimepicker.min.js')}}"></script>
+      <script>
+        $(document).ready(function() {
+          $('.js-dateDebutAutorisation').bootstrapMaterialDatePicker({ time: true, lang: 'fr-FR',format: 'YYYY-MM-DD HH:mm',switchOnClick:true});
+         $('.js-dateFinAutorisation').bootstrapMaterialDatePicker({ time: true, lang: 'fr-FR',format: 'YYYY-MM-DD HH:mm',switchOnClick:true});
+
+ setInterval(function() {
+
+
+  var currentValue = $('#fccalendrier_datedebut').val();
+  var newValue = currentValue.replace("T"," ") ;
+  $('#fccalendrier_datedebut').val(newValue);
+
+
+  var currentValue = $('#fccalendrier_datefin').val();
+  var newValue = currentValue.replace("T"," ") ;
+  $('#fccalendrier_datefin').val(newValue);
+
+
+}, 100);
+
+
+
+        });
+        
+      </script>
+      
+  
+{% endblock %} 

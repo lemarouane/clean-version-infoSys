@@ -1,0 +1,29 @@
+<div class="jury-member-entry">
+    <div class="row g-3">
+        <div class="col-12 col-md-6">
+            {{ form_row(form.juryNomArabe, {'attr': {'class': 'form-control'}}) }}
+        </div>
+        <div class="col-12 col-md-6">
+            {{ form_row(form.juryPrenomArabe, {'attr': {'class': 'form-control'}}) }}
+        </div>
+        <div class="col-12 col-md-6">
+            {{ form_row(form.juryNomFr, {'attr': {'class': 'form-control'}}) }}
+        </div>
+        <div class="col-12 col-md-6">
+            {{ form_row(form.juryPrenomFr, {'attr': {'class': 'form-control'}}) }}
+        </div>
+
+        <div class="col-12 col-md-6">
+            {{ form_row(form.etablissement, {'attr': {'class': 'form-control'}}) }}
+        </div>
+        <div class="col-12 col-md-6">
+            {{ form_row(form.etablissementArabe, {'attr': {'class': 'form-control'}}) }}
+        </div>     
+        <div class="col-12 col-md-6">
+            {{ form_row(form.roleJury, {'attr': {'class': 'role-jury-toggle'}}) }}
+        </div>     
+        <div class="col-12 col-md-6">
+            <button type="button" class="btn btn-danger remove-jury-btn">{{ 'supprimer'|trans }}</button>
+        </div>
+    </div>
+</div>

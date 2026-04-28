@@ -1,0 +1,861 @@
+{% extends 'template.html.twig' %}
+
+{% block title %}{{ 'pfe_list'|trans }}{% endblock %} 
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        /* Modal Styling */
+        .modal {
+            z-index: 1060 !important;
+        }
+        .modal-dialog {
+            max-width: 900px;
+            margin: 1.5rem auto;
+        }
+        .modal-content {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+            background: linear-gradient(145deg, #ffffff, #f8f9fa);
+            overflow: visible;
+            border: 2px solid #e9ecef;
+        }
+        .modal-header {
+            background: #007bff;
+            color: white;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+            padding: 1.5rem;
+        }
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        .modal-body {
+            padding: 2rem;
+        }
+        .btn-close {
+            filter: invert(1);
+        }
+        /* Select2 Dropdown Styling */
+        .select2-container {
+            z-index: 9999 !important;
+            width: 100% !important;
+        }
+        .select2-selection--multiple {
+            border: 2px solid #e9ecef !important;
+            border-radius: 8px !important;
+            min-height: 42px !important;
+            padding: 4px !important;
+            background: #fff !important;
+            transition: border-color 0.3s ease;
+        }
+        .select2-selection--multiple:focus {
+            border-color: #007bff !important;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1) !important;
+        }
+        .select2-selection__choice {
+            background: #007bff !important;
+            color: white !important;
+            border: none !important;
+            border-radius: 6px !important;
+            padding: 4px 8px !important;
+            margin: 2px !important;
+            font-size: 0.9rem;
+        }
+        .select2-selection__choice__remove {
+            background-color: transparent;
+            border: none;
+            border-right: 1px solid #aaa;
+            border-top-left-radius: 4px;
+            border-bottom-left-radius: 4px;
+            color: #999;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            padding: 0 4px;
+            position: absolute;
+            left: 0;
+        }
+        .select2-container--default .select2-selection--multiple .select2-selection__choice__display {
+            cursor: default;
+            padding-left: 15px;
+            padding-right: 15px;
+        }
+        .select2-dropdown {
+            z-index: 10000 !important;
+            border: 2px solid #e9ecef !important;
+            border-radius: 8px !important;
+            background: #fff !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            margin-top: 4px;
+        }
+        .select2-results__option {
+            padding: 8px 12px;
+            font-size: 1rem;
+            transition: background-color 0.2s ease;
+        }
+        .select2-results__option--highlighted {
+            background: #007bff !important;
+            color: white !important;
+        }
+        /* Form Elements */
+        .form-label {
+            font-weight: 500;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        .form-control, .form-select {
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 0.75rem;
+            transition: border-color 0.3s ease;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+        }
+        /* Buttons */
+        .btn-primary {
+            background: #007bff;
+            border: none;
+            border-radius: 8px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+            transition: background 0.3s ease;
+        }
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+        .btn-secondary {
+            background: #6c757d;
+            border: none;
+            border-radius: 8px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+        }
+        /* Calendar Styling */
+        .calendar-container {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            border: 1px solid #e9ecef;
+        }
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        .calendar-header h5 {
+            margin: 0;
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        .calendar-header button {
+            background: #007bff;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            transition: background 0.3s ease;
+        }
+        .calendar-header button:hover {
+            background: #0056b3;
+        }
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+        .calendar-weekday {
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            padding: 0.75rem;
+            background: linear-gradient(135deg, #6c757d, #495057);
+            color: white;
+            border-radius: 8px;
+        }
+        .calendar-day {
+            text-align: center;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            min-height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .calendar-day.booked {
+            background: #dc3545;
+            color: white;
+            cursor: not-allowed;
+        }
+        .calendar-day.free {
+            background: #28a745;
+            color: white;
+        }
+        .calendar-day.empty {
+            background: #f8f9fa;
+            color: #adb5bd;
+            cursor: default;
+        }
+        .calendar-day.current {
+            background: #007bff !important;
+            color: white !important;
+            font-weight: bold;
+            box-shadow: 0 0 8px rgba(0, 123, 255, 0.5);
+            transform: scale(1.1);
+        }
+        .calendar-day.holiday {
+            background: #ff9800;
+            color: white;
+            cursor: not-allowed;
+        }
+        .calendar-day:hover:not(.empty):not(.booked):not(.disabled):not(.holiday) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        .calendar-day.selected {
+            border: 3px solid #007bff;
+            box-shadow: 0 0 0 4px rgba(0, 123, 255, 0.2);
+        }
+        .calendar-day.disabled {
+            background: #6c757d;
+            color: #adb5bd;
+            cursor: not-allowed;
+        }
+        /* Reserved Hours Section */
+        .reserved-hours {
+            display: none;
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .reserved-hours.visible {
+            display: block;
+        }
+        .reserved-hours h6 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.75rem;
+        }
+        .reserved-hours ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .reserved-hours li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #e9ecef;
+            font-size: 0.95rem;
+            color: #495057;
+        }
+        .reserved-hours li:last-child {
+            border-bottom: none;
+        }
+        /* Time Fields */
+        .time-fields {
+            display: none;
+        }
+        .time-fields.visible {
+            display: block;
+        }
+        /* Flash Message */
+        .alert-success {
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
+        <div class="breadcrumb-title pe-3">{{ 'pfe'|trans }}</div>
+        <div class="ps-3">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0 p-0">
+                    <li class="breadcrumb-item"><a href="javascript:;"><i class="bi bi-card-checklist"></i></a></li>
+                    <li class="breadcrumb-item active" aria-current="page">
+                        {{ 'pfe_list'|trans }} 
+                        <span style="font-weight:bold;">
+                            {% if filiere != '%' %} - {{ filiere }} {% endif %} 
+                            - {{ 'annee_univ'|trans }} : {{ annee_univ }} / {{ annee_univ + 1 }}
+                        </span>
+                    </li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    <hr>
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ message|trans }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endfor %}
+
+    {% if etudiant_inscrits is not empty %}
+        <div class="card border-top border-success border-0 border-3">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table id="exe1" class="table table-striped table-bordered dataTable" style="text-align:center !important;">
+                        <thead>
+                            <tr>
+                                <th style="text-align:center !important;">{{ 'code_apogee'|trans }}</th>
+                                <th style="text-align:center !important;">{{ 'nom'|trans }}</th>
+                                <th style="text-align:center !important;">{{ 'prenom'|trans }}</th>
+                                {% if "ROLE_CHEF_FIL" not in app.user.roles or "ROLE_ADMIN" in app.user.roles %}
+                                    <th style="text-align:center !important;">{{ 'filiere'|trans }}</th>
+                                {% endif %}
+                                <th style="text-align:center !important;">{{ 'pfe'|trans }}</th>
+                                <th style="text-align:center !important;">{{ 'encadrant'|trans }}</th>
+                                {% if "ROLE_CHEF_FIL" in app.user.roles or "ROLE_ADMIN" in app.user.roles %}
+                                    <th style="text-align:center !important;">{{ 'op'|trans }}</th>
+                                {% endif %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for e in etudiant_inscrits %}
+                                <tr>
+                                    <td><label>{{ e['cod_etu'] }}</label></td>
+                                    <td><label>{{ e['lib_nom_pat_ind'] }}</label></td>
+                                    <td><label>{{ e['lib_pr1_ind'] }}</label></td>
+                                    {% if "ROLE_CHEF_FIL" not in app.user.roles or "ROLE_ADMIN" in app.user.roles %}
+                                        <td><label>{{ e['cod_etp'] }}</label></td>
+                                    {% endif %}
+                                    {% if e['code_stage'] != 0 %}
+                                        <td>
+                                            <a class="text-success" href="{{ path('conventions_loop', { 'id': e['code_stage']}) }}">
+                                                <i class="bi bi-search"></i>
+                                            </a>
+                                        </td>
+                                    {% else %}
+                                        <td></td>
+                                    {% endif %}
+                                    <td><label>{{ e['code_encad'] }}</label></td>
+                                    {% if "ROLE_CHEF_FIL" in app.user.roles or "ROLE_ADMIN" in app.user.roles %}
+                                        <td>
+                                            {% if e['code_stage'] != 0 %}
+                                                <a onclick="get_attest_params('{{ e['code_stage'] }}', '{{ e['lib_nom_pat_ind'] ~ ' ' ~ e['lib_pr1_ind'] }}')" 
+                                                   href="#" class="text-success" data-bs-toggle="modal" data-bs-target="#validation_modal" 
+                                                   data-bs-toggle="tooltip" data-bs-placement="bottom" aria-label="Edit">
+                                                    <i class="bi bi-person-lines-fill"></i>
+                                                </a> 
+                                            {% endif %}
+                                            <a onclick="openSoutenanceModal('{{ e['cod_etu'] }}', '{{ e['lib_nom_pat_ind'] ~ ' ' ~ e['lib_pr1_ind'] }}', '{{ e['code_stage'] }}')" 
+                                               href="#" class="text-primary" data-bs-toggle="modal" data-bs-target="#soutenanceModal" 
+                                               data-bs-toggle="tooltip" data-bs-placement="bottom" aria-label="Assign Soutenance">
+                                                <i class="bi bi-calendar-check"></i>
+                                            </a>
+                                        </td>
+                                    {% endif %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% if "ROLE_CHEF_FIL" in app.user.roles or "ROLE_ADMIN" in app.user.roles %}
+            <a class="btn btn-primary px-4" href="{{ path('soutenance_assignment_export') }}">{{ 'exporter_planning_soutenance'|trans }}</a>
+        {% endif %}
+    {% else %}
+        <div class="alert alert-success">
+            <strong>{{ 'MOD_EMPTY_DEM'|trans }}</strong>
+        </div>
+    {% endif %}
+
+    {% include 'stage/encad_modal.html.twig' %}
+
+    <!-- Soutenance Assignment Modal -->
+    <div class="modal fade" id="soutenanceModal" tabindex="-1" aria-labelledby="soutenanceModalLabel" aria-hidden="true"
+         data-bs-backdrop="false"
+         data-month-names='{{ [
+             "janvier"|trans,
+             "février"|trans,
+             "mars"|trans,
+             "avril"|trans,
+             "mai"|trans,
+             "juin"|trans,
+             "juillet"|trans,
+             "août"|trans,
+             "septembre"|trans,
+             "octobre"|trans,
+             "novembre"|trans,
+             "décembre"|trans
+         ]|json_encode }}'
+         data-dates-url="{{ path('soutenance_assignment_available_dates') }}"
+         data-juries-url="{{ path('soutenance_assignment_juries') }}"
+         data-reserved-hours-url="{{ path('soutenance_assignment_reserved_hours', {'filiereSalleId': ':filiereSalleId', 'date': ':date'}) }}">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="soutenanceModalLabel">{{ 'assigner_soutenance'|trans }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="soutenanceForm">
+                        <input type="hidden" id="studentCode" name="studentCode">
+                        <input type="hidden" id="studentName" name="studentName">
+                        <input type="hidden" id="filiereSalleId" name="filiereSalleId">
+                        <input type="hidden" id="selectedDate" name="date">
+                        <input type="hidden" id="codeStage" name="codeStage">
+                        <div class="mb-3">
+                            <label class="form-label">{{ 'salle'|trans }}</label>
+                            <select id="salleSelect" class="form-select" required>
+                                <option value="">{{ 'selectionner_salle'|trans }}</option>
+                            </select>
+                        </div>
+                        <div class="calendar-container">
+                            <div class="calendar-header">
+                                <button id="prevMonth" title="{{ 'mois_precedent'|trans }}"><i class="bi bi-chevron-left"></i></button>
+                                <h5 id="calendarTitle"></h5>
+                                <button id="nextMonth" title="{{ 'mois_suivant'|trans }}"><i class="bi bi-chevron-right"></i></button>
+                            </div>
+                            <div class="calendar-grid" id="calendarGrid">
+                                <div class="calendar-weekday">{{ 'l'|trans }}</div>
+                                <div class="calendar-weekday">{{ 'm'|trans }}</div>
+                                <div class="calendar-weekday">{{ 'm'|trans }}</div>
+                                <div class="calendar-weekday">{{ 'j'|trans }}</div>
+                                <div class="calendar-weekday">{{ 'v'|trans }}</div>
+                                <div class="calendar-weekday">{{ 's'|trans }}</div>
+                                <div class="calendar-weekday">{{ 'd'|trans }}</div>
+                            </div>
+                        </div>
+                        <div class="reserved-hours" id="reservedHours">
+                            <h6>{{ 'plages_horaires_reservees'|trans }}</h6>
+                            <ul id="reservedHoursList"></ul>
+                        </div>
+                        <div class="mb-3 time-fields">
+                            <label class="form-label">{{ 'heure_debut'|trans }}</label>
+                            <input type="time" id="startHour" name="startHour" class="form-control" required>
+                        </div>
+                        <div class="mb-3 time-fields">
+                            <label class="form-label">{{ 'heure_fin'|trans }}</label>
+                            <input type="time" id="endHour" name="endHour" class="form-control" required>
+                        </div>
+                        <div class="mb-3 time-fields">
+                            <label class="form-label">{{ 'juries'|trans }}</label>
+                            <select id="juries" name="juries[]" class="form-select select2" multiple="multiple" required></select>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">{{ 'soumettre'|trans }}</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'annuler'|trans }}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    {{ encore_entry_script_tags('convention') }}
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Initialize Select2
+            $('#juries').select2({
+                placeholder: "{{ 'selectionner_juries'|trans }}",
+                allowClear: true,
+                width: '100%',
+                minimumResultsForSearch: 6,
+                templateResult: function (data) {
+                    if (!data.id) return data.text;
+                    return $('<span><i class="bi bi-person-circle me-2"></i>' + data.text + '</span>');
+                },
+                templateSelection: function (data) {
+                    if (!data.id) return data.text;
+                    return $('<span>' + data.text + '</span>');
+                }
+            });
+
+            // Moroccan holidays for 2025
+            const moroccanHolidays = {
+                '2025-01-01': '{{ 'new_year_holiday'|trans }}',
+                '2025-01-11': '{{ 'independence_manifesto_holiday'|trans }}',
+                '2025-05-01': '{{ 'labor_day_holiday'|trans }}',
+                '2025-07-30': '{{ 'throne_day_holiday'|trans }}',
+                '2025-08-20': '{{ 'revolution_day_holiday'|trans }}',
+                '2025-08-21': '{{ 'youth_day_holiday'|trans }}',
+                '2025-11-06': '{{ 'green_march_holiday'|trans }}',
+                '2025-11-18': '{{ 'independence_day_holiday'|trans }}'
+            };
+
+            const calendarModal = document.getElementById('soutenanceModal');
+            const calendarGrid = document.getElementById('calendarGrid');
+            const calendarTitle = document.getElementById('calendarTitle');
+            const prevMonth = document.getElementById('prevMonth');
+            const nextMonth = document.getElementById('nextMonth');
+            const salleSelect = document.getElementById('salleSelect');
+            const reservedHours = document.getElementById('reservedHours');
+            const reservedHoursList = document.getElementById('reservedHoursList');
+            const monthNames = JSON.parse(calendarModal.dataset.monthNames);
+            let currentDate = new Date();
+            let currentMonth = currentDate.getMonth();
+            let currentYear = currentDate.getFullYear();
+            let selectedDate = null;
+            let currentSalle = null;
+            let currentFiliereSalleId = null;
+            let availableDates = [];
+            let isCalendarRendering = false;
+
+            function loadSallesAndJuries() {
+                $.ajax({
+                    url: calendarModal.dataset.datesUrl,
+                    method: 'GET',
+                    success: function (response) {
+                        if (response.success) {
+                            availableDates = response.dates;
+                            const salles = [...new Set(response.dates.map(item => item.salle))];
+                            salleSelect.innerHTML = '<option value="">{{ "selectionner_salle"|trans }}</option>';
+                            salles.forEach(salle => {
+                                salleSelect.innerHTML += `<option value="${salle}">${salle}</option>`;
+                            });
+                            if (salleSelect.value) {
+                                currentSalle = salleSelect.value;
+                                renderCalendar(currentMonth, currentYear);
+                            }
+                        } else {
+                            console.error('Failed to load dates:', response.message);
+                            alert('Erreur: ' + response.message);
+                            salleSelect.innerHTML = '<option value="">{{ "aucune_salle_disponible"|trans }}</option>';
+                        }
+                    },
+                    error: function (xhr) {
+                        console.error('AJAX error fetching dates:', xhr.responseText);
+                        alert('Erreur lors de la récupération des salles et dates: ' + (xhr.responseJSON?.message || 'Erreur serveur'));
+                        salleSelect.innerHTML = '<option value="">{{ "aucune_salle_disponible"|trans }}</option>';
+                    }
+                });
+
+                $.ajax({
+                    url: calendarModal.dataset.juriesUrl,
+                    method: 'GET',
+                    success: function (response) {
+                        if (response.success) {
+                            const juriesSelect = $('#juries');
+                            juriesSelect.empty();
+                            response.juries.forEach(jury => {
+                                juriesSelect.append(`<option value="${jury.id}">${jury.nom} ${jury.prenom}</option>`);
+                            });
+                        } else {
+                            console.error('Failed to load juries:', response.message);
+                            alert('Erreur: ' + response.message);
+                        }
+                    },
+                    error: function (xhr) {
+                        console.error('AJAX error fetching juries:', xhr.responseText);
+                        alert('Erreur lors de la récupération des juries: ' + (xhr.responseJSON?.message || 'Erreur serveur'));
+                    }
+                });
+            }
+
+            function loadReservedHours(filiereSalleId, date) {
+                const url = calendarModal.dataset.reservedHoursUrl
+                    .replace(':filiereSalleId', filiereSalleId)
+                    .replace(':date', date);
+                $.ajax({
+                    url: url,
+                    method: 'GET',
+                    success: function (response) {
+                        if (response.success) {
+                            reservedHoursList.innerHTML = '';
+                            if (response.reservedHours.length > 0) {
+                                response.reservedHours.forEach(item => {
+                                    reservedHoursList.innerHTML += `
+                                        <li>
+                                            ${item.studentName} (${item.studentCode}): 
+                                            ${item.startHour} - ${item.endHour}
+                                        </li>
+                                    `;
+                                });
+                                reservedHours.classList.add('visible');
+                            } else {
+                                reservedHoursList.innerHTML = `<li>{{ 'aucune_reservation'|trans }}</li>`;
+                                reservedHours.classList.add('visible');
+                            }
+                        } else {
+                            console.error('Failed to load reserved hours:', response.message);
+                            reservedHoursList.innerHTML = `<li>Erreur: ${response.message}</li>`;
+                            reservedHours.classList.add('visible');
+                        }
+                    },
+                    error: function (xhr) {
+                        console.error('AJAX error fetching reserved hours:', xhr.responseText);
+                        reservedHoursList.innerHTML = `<li>Erreur: ${xhr.responseJSON?.message || 'Erreur serveur'}</li>`;
+                        reservedHours.classList.add('visible');
+                    }
+                });
+            }
+
+            function renderCalendar(month, year) {
+                if (isCalendarRendering || !currentSalle) return;
+                isCalendarRendering = true;
+
+                calendarGrid.innerHTML = '';
+                const weekdays = ['{{ 'l'|trans }}', '{{ 'm'|trans }}', '{{ 'm'|trans }}', '{{ 'j'|trans }}', '{{ 'v'|trans }}', '{{ 's'|trans }}', '{{ 'd'|trans }}'];
+                weekdays.forEach(day => {
+                    const dayDiv = document.createElement('div');
+                    dayDiv.classList.add('calendar-weekday');
+                    dayDiv.textContent = day;
+                    calendarGrid.appendChild(dayDiv);
+                });
+
+                calendarTitle.textContent = `${monthNames[month]} ${year}`;
+
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                const currentDateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+
+                const firstDay = new Date(year, month, 1).getDay();
+                const lastDay = new Date(year, month + 1, 0).getDate();
+                const prevMonthLastDay = new Date(year, month, 0).getDate();
+                const startDay = firstDay === 0 ? 6 : firstDay - 1;
+                let dayCount = 1;
+                let prevMonthDay = prevMonthLastDay - startDay + 1;
+
+                const isPastMonth = (year < today.getFullYear()) || (year === today.getFullYear() && month < today.getMonth());
+
+                for (let i = 0; i < 6 * 7; i++) {
+                    const dayDiv = document.createElement('div');
+                    dayDiv.classList.add('calendar-day');
+
+                    if (i < startDay) {
+                        dayDiv.classList.add('empty');
+                        dayDiv.textContent = prevMonthDay++;
+                    } else if (dayCount <= lastDay) {
+                        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayCount).padStart(2, '0')}`;
+                        dayDiv.textContent = dayCount;
+                        dayDiv.dataset.date = dateStr;
+
+                        if (dateStr === currentDateStr) {
+                            dayDiv.classList.add('current');
+                        }
+
+                        const currentDayDate = new Date(year, month, dayCount);
+                        const isBeforeToday = currentDayDate < today;
+                        const isHoliday = moroccanHolidays[dateStr];
+                        const isAvailable = availableDates.find(d => d.date === dateStr && d.salle === currentSalle);
+
+                        if (isPastMonth || isBeforeToday) {
+                            dayDiv.classList.add('disabled');
+                        } else if (isHoliday) {
+                            dayDiv.classList.add('holiday');
+                            dayDiv.dataset.holiday = isHoliday;
+                        } else if (isAvailable) {
+                            dayDiv.classList.add('free');
+                            dayDiv.dataset.filiereSalleId = isAvailable.id;
+                        } else {
+                            dayDiv.classList.add('booked');
+                        }
+
+                        if (!dayDiv.classList.contains('empty')) {
+                            dayDiv.addEventListener('click', function () {
+                                if (this.classList.contains('disabled')) {
+                                    alert('Cette date est antérieure à aujourd\'hui.');
+                                    return;
+                                }
+                                if (this.classList.contains('holiday')) {
+                                    alert(`Jour férié: ${this.dataset.holiday}.`);
+                                    return;
+                                }
+                                if (this.classList.contains('booked')) {
+                                    alert('Cette date n\'est pas disponible.');
+                                    return;
+                                }
+
+                                document.querySelectorAll('.calendar-day').forEach(d => d.classList.remove('selected'));
+                                this.classList.add('selected');
+                                selectedDate = this.dataset.date;
+                                currentFiliereSalleId = this.dataset.filiereSalleId;
+
+                                document.querySelectorAll('.time-fields').forEach(field => {
+                                    field.classList.add('visible');
+                                    field.style.display = 'block';
+                                });
+
+                                document.getElementById('selectedDate').value = selectedDate;
+                                document.getElementById('filiereSalleId').value = currentFiliereSalleId;
+
+                                loadReservedHours(currentFiliereSalleId, selectedDate);
+                            });
+                        }
+
+                        dayCount++;
+                    } else {
+                        dayDiv.classList.add('empty');
+                        dayDiv.textContent = dayCount - lastDay;
+                        dayCount++;
+                    }
+
+                    calendarGrid.appendChild(dayDiv);
+                }
+
+                isCalendarRendering = false;
+            }
+
+            salleSelect.addEventListener('change', function () {
+                currentSalle = this.value;
+                reservedHours.classList.remove('visible');
+                reservedHoursList.innerHTML = '';
+                if (currentSalle) {
+                    renderCalendar(currentMonth, currentYear);
+                } else {
+                    calendarGrid.innerHTML = '';
+                }
+            });
+
+            prevMonth.addEventListener('click', () => {
+                currentMonth--;
+                if (currentMonth < 0) {
+                    currentMonth = 11;
+                    currentYear--;
+                }
+                if (currentSalle) {
+                    renderCalendar(currentMonth, currentYear);
+                }
+            });
+
+            nextMonth.addEventListener('click', () => {
+                currentMonth++;
+                if (currentMonth > 11) {
+                    currentMonth = 0;
+                    currentYear++;
+                }
+                if (currentSalle) {
+                    renderCalendar(currentMonth, currentYear);
+                }
+            });
+
+            window.openSoutenanceModal = function (studentCode, studentName, codeStage) {
+                $('#studentCode').val(studentCode);
+                $('#studentName').val(studentName);
+                $('#codeStage').val(codeStage);
+                $('#salleSelect').val('');
+                $('#startHour').val('');
+                $('#endHour').val('');
+                $('#juries').val(null).trigger('change');
+                $('#selectedDate').val('');
+                $('#filiereSalleId').val('');
+                document.querySelectorAll('.time-fields').forEach(field => {
+                    field.classList.remove('visible');
+                    field.style.display = 'none';
+                });
+                reservedHours.classList.remove('visible');
+                reservedHoursList.innerHTML = '';
+                calendarGrid.innerHTML = '';
+                selectedDate = null;
+                currentSalle = null;
+                currentFiliereSalleId = null;
+                currentMonth = currentDate.getMonth();
+                currentYear = currentDate.getFullYear();
+                loadSallesAndJuries();
+            };
+
+            calendarModal.addEventListener('hidden.bs.modal', function () {
+                selectedDate = null;
+                currentSalle = null;
+                currentFiliereSalleId = null;
+                document.querySelectorAll('.calendar-day').forEach(d => d.classList.remove('selected'));
+                document.querySelectorAll('.time-fields').forEach(field => {
+                    field.classList.remove('visible');
+                    field.style.display = 'none';
+                });
+                reservedHours.classList.remove('visible');
+                reservedHoursList.innerHTML = '';
+                isCalendarRendering = false;
+                $('#juries').select2('destroy').select2({
+                    placeholder: "{{ 'selectionner_juries'|trans }}",
+                    allowClear: true,
+                    width: '100%',
+                    minimumResultsForSearch: 6,
+                    templateResult: function (data) {
+                        if (!data.id) return data.text;
+                        return $('<span><i class="bi bi-person-circle me-2"></i>' + data.text + '</span>');
+                    },
+                    templateSelection: function (data) {
+                        if (!data.id) return data.text;
+                        return $('<span>' + data.text + '</span>');
+                    }
+                });
+            });
+
+$('#soutenanceForm').on('submit', function (e) {
+    e.preventDefault();
+    const formData = {
+        studentCode: $('#studentCode').val(),
+        studentName: $('#studentName').val(),
+        filiereSalleId: $('#filiereSalleId').val(),
+        date: $('#selectedDate').val(),
+        startHour: $('#startHour').val(),
+        endHour: $('#endHour').val(),
+        juries: $('#juries').val(),
+        codeStage: $('#codeStage').val()
+    };
+
+    console.debug('Submitting soutenance form data:', formData);
+
+    $.ajax({
+        url: '{{ path('soutenance_assignment_assign') }}',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify(formData),
+        success: function (response) {
+            console.debug('Soutenance assignment response:', response);
+                    window.location.reload();
+            if (response.success) {
+                // Hide the modal and wait for the hide animation to complete
+                $('#soutenanceModal').modal('hide');
+                // Listen for the 'hidden.bs.modal' event to ensure modal is fully closed
+                $('#soutenanceModal').one('hidden.bs.modal', function () {
+                    // Reload the page to show the flash message
+                    window.location.reload();
+                });
+            } else {
+                console.error('Failed to assign soutenance:', response.message);
+                alert('Erreur: ' + response.message);
+            }
+        },
+        error: function (xhr) {
+            console.error('AJAX error assigning soutenance:', {
+                status: xhr.status,
+                responseText: xhr.responseText,
+                responseJSON: xhr.responseJSON
+            });
+            alert('Erreur lors de l\'enregistrement de la soutenance: ' + (xhr.responseJSON?.message || 'Erreur serveur'));
+        }
+    });
+});
+
+            window.get_attest_params = function (var1, var2) {
+                document.getElementById("n_attest").value = var1;
+                document.getElementById("demandeur_attest").value = var2;
+            };
+        });
+    </script>
+{% endblock %}

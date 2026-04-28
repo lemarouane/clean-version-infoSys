@@ -1,0 +1,1 @@
+$("#perso_excel").click((function(){window.location="/e-ensat/public/tableau_calendrier_perso/"+$("#annee_select").val()}));

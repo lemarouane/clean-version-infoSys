@@ -1,0 +1,623 @@
+   <!--breadcrumb-->
+            <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
+              <div class="breadcrumb-title pe-3">{{'scolariteFC'|trans}}</div>
+              <div class="ps-3">
+                <nav aria-label="breadcrumb">
+                  <ol class="breadcrumb mb-0 p-0">
+                    <li class="breadcrumb-item"><a href="javascript:;"><i class="bi bi-calendar-week"></i></a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">   {{'cal_general'|trans}} <span id='annee_pe' style="font-weight:bold;color:red;">{{current_year}}</span>  | {{'de'|trans}} <span style="font-weight:bold;color:black"> {{personnel.nom}} {{personnel.prenom}} </span>   {% if filiere_fc is not empty %} |  <span style="font-weight:bold;color:red;">  {{filiere_fc.filierefc }} </span> {% else %} <span id="empty_spec"></span>  {% endif %} 
+</li>
+       
+              
+                  </ol>
+                </nav>
+              </div>
+         
+            </div>
+            <!--end breadcrumb-->
+
+              <div class="row">
+                 <div class="col-lg-12 mx-auto">
+                   {% include "flaches.html.twig" %}
+                  <div class="card">
+                   
+                    <div class="card-body">
+                       <div class="row g-3">
+
+                      <div class="col-12 col-lg-4">
+
+
+                            <div class="card shadow-none bg-light border">
+                              <div class="card-body">
+                                                   <div class="card-header py-2 bg-transparent">
+                  <h6 class="mb-0">{{'cal_dem'|trans}}</h6> 
+                </div>
+                                  <div class="row g-3">
+                                 {{ form_start(form ,{ 'attr' : { 'class' : 'row g-3' }}) }}
+
+  {% if personnel.gradeId is not null %}
+<span style="font-weight:bold;">{{'grade_ou_diplome'|trans}} : {{personnel.gradeId.designationFR}}</span> 
+{% else %}
+<span style="font-weight:bold;">{{'grade_ou_diplome'|trans}} : {{personnel.diplomeId.designationFR}}</span> 
+{% endif %}
+
+               {% if personnel.gradeId is not null %}
+<span><label style="font-weight:bold;">{{'indemnite_jr'|trans}} : </label> <span style="color:green;font-weight:bold;"> {{personnel.gradeId.indemnite.indemnitebrute}} {{'dh'|trans}} </span> </span> 
+{% else %}
+<span> <label style="font-weight:bold;">{{'indemnite_jr'|trans}} : </label> <span style="color:green;font-weight:bold;"> {{personnel.diplomeId.indemnite.indemnitebrute}} {{'dh'|trans}} </span> </span> 
+{% endif %}
+
+                           
+                                {% if filiere_fc is empty %}
+
+                                 <div class="col-12">
+                                 <label for="fccalendrier_filierefc">{{'select_filiere_fc'|trans}}</label>
+                                     {{ form_widget(form.filierefc ,{ 'attr' : { 'class' : 'form-select ' }}) }} 
+                                </div>
+
+                                    <div class="col-12">
+                                     {{ form_row(form.programmeemploifc ,{ 'attr' : { 'class' : 'form-select ' }}) }} 
+                                    </div>
+
+                          
+
+                                
+                                {% else %}
+              
+                                   <div class="col-12">
+                                     {{ form_row(form.programmeemploifc ,{ 'attr' : { 'class' : 'form-select ' }}) }} 
+                                    </div>
+                                {% endif %}
+                             
+
+                            <div class="col-12">
+                              {{ form_row(form.datedebut,{ 'attr' : { 'class' : 'form-control  js-dateDebutAutorisation' }}) }} 
+                            </div>
+                            <div class="col-12">
+                               {{ form_row(form.datefin,{ 'attr' : { 'class' : 'form-control js-dateFinAutorisation'  }}) }}
+                            </div>
+                            <div class="col-12">
+                              <div class="d-grid">
+                              
+                                <button type='submit' class="btn btn btn-success px-4"> {{'save'|trans}} </button>
+                                
+                              </div>
+                            </div>
+                           {{ form_row(form._token) }}
+                           {{ form_end(form , {'render_rest': false}) }}
+                                  </div><!--end row-->
+                              </div>
+                            </div>  
+
+
+
+
+
+
+
+
+ <div class="card shadow-none bg-light border">
+                              <div class="card-body">
+                                                   <div class="card-header py-2 bg-transparent">
+                  <h6 class="mb-0">{{'list_s_fc'|trans}}</h6> 
+                </div>
+                                  <div class="row g-3">
+                      
+
+<div class="table-responsive">
+                            <table id="example" class="table table-striped table-bordered" style="text-align:center !important ; font-size : 10px; " >
+                              <thead>
+                                <tr>
+                        
+                                  <th style="text-align:center !important ; font-size : 10px; ">{{'formation_fc'|trans}}</th>  
+                                  <th style="text-align:center !important ;  font-size : 10px;">{{'date_debut'|trans}}</th>
+                                  <th style="text-align:center !important ;  font-size : 10px;">{{'date_fin'|trans}}</th> 
+                                  <th style="text-align:center !important ;  font-size : 10px;">{{'n_pe'|trans}}</th> 
+                                  <th style="text-align:center !important ;  font-size : 10px;">{{'op'|trans}}</th>  
+                            
+                                </tr>
+                              </thead>
+                              <tbody>
+{% if filiere_fc is not empty %}   
+
+{% for c in cals %}
+{% if filiere_fc.filierefc.id == c.filierefc.id %}
+<tr>
+<td>{{ c.filierefc.codeApo }} {{ c.filierefc.codeVersion }}</td>
+<td>{{ c.datedebut|date('Y-m-d à H:m') }}</td>
+<td>{{ c.datefin|date('Y-m-d à H:m') }}</td>
+<td>{{ c.programmeemploifc.id }}</td>
+<td> 
+
+
+
+
+ <div class="table-actions fs-6">
+                                    
+                                            <a href="{{ path('app_fccalendrier_edit', {'id': c.id}) }}" class="text-tiffany" data-bs-toggle="tooltip" data-bs-placement="bottom" aria-label="Edit"><i  class="bi bi-pencil-fill"></i></a> &nbsp;  &nbsp;
+
+ <a href="{{ path('app_fccalendrier_delete', {'id': c.id ,'_token':csrf_token('delete' ~ c.id) }) }}" class="text-danger" data-bs-toggle="tooltip" data-bs-placement="bottom" aria-label="Delete" onclick=" function delete_msg_trans()
+{
+    langue = document.getElementById('langue').value  ;
+    
+    msg = 'Are yous sure to delete this item ?';
+if(langue=='fr-FR'){
+  msg = 'Êtes-vous sûr de vouloir supprimer cet enregistrement ?'
+    }
+if(langue=='en-GB'){
+  msg = 'Are yous sure to delete this item ?'
+          }
+  if(langue=='ar-AR'){
+  msg = '? هل أنت متأكد أنك تريد حذف هذا السجل '
+              }
+if(langue=='es-ES'){
+   msg = '¿Está seguro de que desea eliminar este registro?'
+                  }
+   return msg ;
+}
+ a = delete_msg_trans() ; return confirm(a)"><i class="bi bi-trash-fill"></i></a>  
+
+                                      </div>
+
+</td>
+
+</tr>
+{% endif %}
+{% endfor %}
+
+{% else %}
+
+{% for c in cals %}
+<tr>
+<td>{{ c.filierefc.codeApo }} {{ c.filierefc.codeVersion }}</td>
+<td>{{ c.datedebut|date('Y-m-d à H:m') }}</td>
+<td>{{ c.datefin|date('Y-m-d à H:m') }}</td>
+<td>{{ c.programmeemploifc.id }}</td>
+<td> 
+
+
+
+
+ <div class="table-actions fs-6">
+                                    
+                                            <a href="{{ path('app_fccalendrier_edit', {'id': c.id}) }}" class="text-tiffany" data-bs-toggle="tooltip" data-bs-placement="bottom" aria-label="Edit"><i  class="bi bi-pencil-fill"></i></a> &nbsp;  &nbsp;
+
+ <a href="{{ path('app_fccalendrier_delete', {'id': c.id ,'_token':csrf_token('delete' ~ c.id) }) }}" class="text-danger" data-bs-toggle="tooltip" data-bs-placement="bottom" aria-label="Delete" onclick=" function delete_msg_trans()
+{
+    langue = document.getElementById('langue').value  ;
+    
+    msg = 'Are yous sure to delete this item ?';
+if(langue=='fr-FR'){
+  msg = 'Êtes-vous sûr de vouloir supprimer cet enregistrement ?'
+    }
+if(langue=='en-GB'){
+  msg = 'Are yous sure to delete this item ?'
+          }
+  if(langue=='ar-AR'){
+  msg = '? هل أنت متأكد أنك تريد حذف هذا السجل '
+              }
+if(langue=='es-ES'){
+   msg = '¿Está seguro de que desea eliminar este registro?'
+                  }
+   return msg ;
+}
+ a = delete_msg_trans() ; return confirm(a)"><i class="bi bi-trash-fill"></i></a>  
+
+                                      </div>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+{% endif %}
+
+                              </tbody>
+                            
+                            </table>
+                          </div>
+
+                                  </div><!--end row-->
+                              </div>
+                            </div>  
+
+
+
+
+
+
+
+
+
+                        </div>
+
+
+
+
+
+
+
+
+
+  <div class="col-12 col-lg-8" >
+
+
+
+  
+                            <div class="card shadow-none bg-light border" style="overflow:auto;">
+
+
+
+
+                          <div class='my-legend' style=" height: auto;
+    margin: 0 auto;
+    padding: 4px;
+    position: relative; ">
+<div class='legend-scale'>
+  <ul class='legend-labels'>
+    <li><span style='background:#90ee90;'>Libre</span></li>
+    <li><span style='background:#FF8080;'>Séance F.C.</span></li>
+    <li><span style='background:#ffff80;'>Congé</span></li>
+    <li><span style='background:#ee82ee;'>O.de Mission</span></li>
+    <li><span style='background:#ffa500;'>Autorisation</span></li>
+    <li><span style='background:#00ffff;'>Heures Sup.</span></li>
+   
+
+
+  </ul>
+</div>
+</div>
+
+
+
+
+
+                              <div class="card-body" style=" height: auto;
+    margin: 0 auto;
+    padding: 7px;
+    position: relative; ">
+             
+                             
+                          <div class="table-responsive">
+                       
+
+
+ <div class="flex flex-col justify-center items-center" >
+
+
+{% set td_style = 'background-color: #90ee90; font-size:8px; height:8px;width:8px;' %} {# green #}
+
+{% for row in 1..3 %}
+
+    <div class="flex" style="display:flex;">
+
+    {% for column in 1..4 %}
+    <div class="flex  px-6" style="padding-top:0.05rem;padding-bottom:0.05rem; padding-left:0.1rem;padding-right:0.1rem ;">
+
+      {% set month = month + 1  %}
+
+
+
+{% set specific_date = current_year ~ "-" ~ month ~ "-01" %}
+{% set first_day_of_specific_month = specific_date|date("Y-m-01") %}
+{% set ordinal_day = first_day_of_specific_month|date("N") %}
+
+{%  set first_day_in_month = ordinal_day %}
+
+{% set specific_date = current_year ~ "-" ~ month ~ "-01" %}
+{% set days_in_specific_month = specific_date|date("t") %}
+
+
+{%  set month_days = days_in_specific_month %}
+
+
+
+ {% if first_day_in_month == 0 %} 
+{% set first_day_in_month = 7 %} 
+{% endif %}  
+
+
+   <table  style="overflow:auto;">
+       <th style="border: 2px solid #FFDBBB; text-align : center; color : black; height:6px; font-size:9px; font-weight:bold;" colspan="7" class="text-red-500">{{months[month - 1]}}</th>
+       <tr class="days" style="color:black; height:6px; font-size:10px; " >
+              <td style="background-color:#FFDBBB; font-weight : bold ;" class="p-2 text-center border-b-2">L</td>
+              <td style="background-color:#FFDBBB; font-weight : bold ;" class="p-2 text-center border-b-2">Ma</td>
+              <td style="background-color:#FFDBBB; font-weight : bold ;" class="p-2 text-center border-b-2">Me</td>
+              <td style="background-color:#FFDBBB; font-weight : bold ;" class="p-2 text-center border-b-2">J</td>
+              <td style="background-color:#FFDBBB; font-weight : bold ;" class="p-2 text-center border-b-2">V</td>
+              <td style="background-color:#FFDBBB; font-weight : bold ;" class="p-2 text-center border-b-2">S</td>
+              <td style="background-color:#FFDBBB; font-weight : bold ;" class="p-2 text-center border-b-2">D</td>
+        </tr>
+
+        <tr>
+
+
+{% if first_day_in_month != 1 %}
+
+{% set md = first_day_in_month - 1 %}
+{% for i in 1..md %}
+     <td style="background-color:lightgrey;">  </td>
+{% endfor %}
+
+{% endif %}
+
+
+
+
+
+
+
+{% for day in 1..month_days %} 
+
+
+{% if ( day + first_day_in_month - 1) is divisible by(7) %}
+{% set pos = 0 %}
+{% else %}
+{% set number = ( day + first_day_in_month - 1) / 7  %}
+{% set decimal_part = number - (number|round(0, 'floor')) %}
+{% set pos = (decimal_part * 7)|round %}
+{% endif %}
+
+
+{#{% set pos = ( day + first_day_in_month - 1) % 7 %}  ///// #}
+
+       
+{% if (( day == current_day) and (month == current_month)) %}
+{% set td_style = 'background-color: #90ee90; font-size:9px; height:8px;width:8px;' %} 
+{% else %}
+{% set td_style = 'background-color: #90ee90; font-size:9px; height:8px;width:8px;' %}  {# green #}
+{% endif %}
+
+
+{% for c in cals %}
+
+{% if  ( (current_year ~ '-' ~ month ~ '-' ~ day)|date("Y-m-d")  >= c.datedebut|date("Y-m-d") ) and ( (current_year ~ '-' ~ month ~ '-' ~ day)|date("Y-m-d") <= c.datefin|date("Y-m-d"))  %}
+{% set td_style = 'background-color: #FF8080; font-size:9px; height:8px;width:8px;' %} {# red #}
+{% endif %}
+
+{% endfor %}
+
+
+{% for c in om %}
+
+{% if  ( (current_year ~ '-' ~ month ~ '-' ~ day)|date("Y-m-d")  >= c.dateDebut|date("Y-m-d") ) and ( (current_year ~ '-' ~ month ~ '-' ~ day)|date("Y-m-d") <= c.dateFin|date("Y-m-d"))  %}
+{% set td_style = 'background-color: #ee82ee; font-size:9px; height:8px;width:8px;' %} {# violet #}
+{% endif %}
+
+{% endfor %}
+
+
+
+{% for c in auto %}
+
+{% if  ( (current_year ~ '-' ~ month ~ '-' ~ day)|date("Y-m-d")  >= c.dateSortie|date("Y-m-d") ) and ( (current_year ~ '-' ~ month ~ '-' ~ day)|date("Y-m-d") <= c.dateRentree|date("Y-m-d"))  %}
+{% set td_style = 'background-color: #ffa500; font-size:9px; height:8px;width:8px;' %} {# orange #}
+{% endif %}
+
+{% endfor %}
+
+
+{% for c in conge %}
+
+{% if  ( (current_year ~ '-' ~ month ~ '-' ~ day)|date("Y-m-d")  >= c.dateDebut|date("Y-m-d") ) and ( (current_year ~ '-' ~ month ~ '-' ~ day)|date("Y-m-d") <= c.dateReprise|date("Y-m-d"))  %}
+{% set td_style = 'background-color: #ffff80; font-size:9px; height:8px;width:8px;' %} {# yellow #}
+{% endif %}
+
+{% endfor %}
+
+
+{% for c in fh %}
+
+{% if  ( (current_year ~ '-' ~ month ~ '-' ~ day)|date("Y-m-d")  >= c.moisDebut|date("Y-m-d") ) and ( (current_year ~ '-' ~ month ~ '-' ~ day)|date("Y-m-d") <= c.moisFin|date("Y-m-d"))  %}
+{% set td_style = 'background-color: #00ffff; font-size:9px; height:8px;width:8px;' %} {# blue #}
+{% endif %}
+
+{% endfor %}
+
+
+{% if (( day == current_day) and (month == current_month)) %}
+{% set td_style = td_style ~ ' text-decoration: underline; ' %} 
+{% endif %}
+
+{#
+
+{% if (month < current_month) %}
+{% set class = class ~ ' bg-gray-200 ' %}
+{% else %}
+{% set class = class ~ '' %}
+{% endif %}
+
+
+{% if (day < current_day) and (month == current_month) %}
+{% set class = class ~ ' bg-gray-200 ' %}
+{% else %}
+{% set class = class ~ '' %}
+{% endif %}
+
+
+{% if (pos == 6) %}
+{% set class = class ~ ' sun ' %}
+{% else %}
+{% set class = class ~ '' %}
+{% endif %}
+
+
+{% if (pos == 0) %}
+{% set class = class ~ ' sat ' %}
+{% else %}
+{% set class = class ~ '' %}
+{% endif %}
+
+
+      
+    
+{% if month|length == 1 %}
+{% set checkMonth = '0' ~ month %}
+{% else %}
+{% set checkMonth = month %}
+{% endif %}
+
+
+{% if day|length == 1 %}
+{% set checkDay = '0' ~ day %}
+{% else %}
+{% set checkDay = day %}
+{% endif %}
+
+
+
+
+{% if (current_year ~ '-' ~ checkMonth ~ '-' ~ checkDay) in events|keys %}
+
+{% set class = class ~ ' bg-blue-500 ' %}
+
+{% endif %} #}
+
+
+         
+
+
+
+
+
+<td style="{{td_style}}" class=" p-2 text-center">
+<a href="" style="color:black;font-weight:bold;"> {{day}} </a></td>
+
+
+
+
+{% if pos == 0 %}
+</tr><tr>
+{% endif %}
+              
+
+    
+{% endfor %}
+   </tr>
+    </table>
+    </div>
+    {% endfor %}
+</div>
+{% endfor %}
+   </div>
+
+
+
+
+
+
+
+
+
+
+                          </div>
+                             
+                             
+
+
+                             
+                              </div>
+
+                              
+                              
+                            </div>
+                    <a class="btn btn btn-primary px-4" style="margin:5px;" href="{{ app.request.headers.get('referer') }}">  {{'back'|trans}} </a>    <a style="float:right;margin:5px;" href="{{ path('calendrierPdf', {'id': personnel.id , 'annee_exerc': current_year   }) }}" class="btn btn btn-success px-4" >{{"tel_cal_pdf"|trans}} {{current_year}}</a>      <a style="float:right;margin:5px;" href="{{ path('indemnitePdf', {'id': personnel.id , 'annee':current_year  }) }}" class="btn btn btn-success px-4" >{{"indemnite_pdf"|trans}}   {{current_year}} </a> 
+
+
+                         </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                        
+                       </div><!--end row-->
+                     </div>
+                    </div>
+                 </div>
+              </div><!--end row-->
+
+              {% block javascripts %}
+       
+
+
+    {{ encore_entry_script_tags('select_fc_programme') }} 
+
+      <script src="{{ asset('uploads/js/jquery-3.6.0.min.js') }}"></script>	    	
+      <script src="{{ asset('uploads/js/moment-with-locales.min.js')}}"></script>
+      <script src="{{ asset('uploads/js/bootstrap-material-datetimepicker.min.js')}}"></script>
+      <script src="{{ asset('uploads/js/bootstrap-material-datetimepicker.min.js')}}"></script>
+
+   
+
+      <script>
+        $(document).ready(function() {
+
+          if ($("#empty_spec").length) {
+
+    $('#fccalendrier_programmeemploifc').empty();
+}
+
+
+    var url = window.location.pathname; // Get the path part of the URL
+    var annee = url.substring(url.lastIndexOf('/') + 1); // Extract the part after the last slash
+
+          $('.js-dateDebutAutorisation').bootstrapMaterialDatePicker({ time: true, lang: 'fr-FR',format: 'YYYY-MM-DD HH:mm',switchOnClick:true ,date: annee+'-01-01 00:00', minDate: annee+'-01-01', maxDate: annee+'-12-31'  });
+          $('.js-dateFinAutorisation').bootstrapMaterialDatePicker({ time: true, lang: 'fr-FR',format: 'YYYY-MM-DD HH:mm',switchOnClick:true,date: annee+'-01-01 00:00', minDate: annee+'-01-01', maxDate: annee+'-12-31' });
+
+
+
+
+         
+ setInterval(function() {
+
+
+  var currentValue = $('#fccalendrier_datedebut').val();
+  var newValue = currentValue.replace("T"," ") ;
+  $('#fccalendrier_datedebut').val(newValue);
+
+
+  var currentValue = $('#fccalendrier_datefin').val();
+  var newValue = currentValue.replace("T"," ") ;
+  $('#fccalendrier_datefin').val(newValue);
+
+
+}, 100);
+
+    //$(".p-2").hover(function() {
+    //    $(this).css('cursor','pointer').attr('title', 'This is a hover text.');
+    //}, function() {
+    //    $(this).css('cursor','auto');
+    //});
+
+
+
+
+        });
+        
+      </script>
+      
+  
+{% endblock %} 

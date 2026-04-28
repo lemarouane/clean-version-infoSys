@@ -1,0 +1,181 @@
+{% extends 'template.html.twig' %}
+
+{% block title %}Personnalisation du site{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+.custom-page { padding: 1.5rem; }
+.custom-breadcrumb { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--color-text-secondary,#6c757d); margin-bottom:1.5rem; }
+.custom-breadcrumb a { color:inherit; text-decoration:none; }
+.custom-breadcrumb a:hover { color:var(--color-text-primary,#212529); }
+.custom-breadcrumb .sep { opacity:.4; }
+.custom-breadcrumb .current { color:var(--color-text-primary,#212529); font-weight:500; }
+.custom-page-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5rem; }
+.custom-page-title { font-size:20px; font-weight:500; display:flex; align-items:center; gap:10px; margin:0; }
+.custom-title-icon { width:36px; height:36px; border-radius:8px; background:#EEEDFE; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.custom-badge-admin { font-size:11px; padding:4px 12px; border-radius:20px; background:#e7f1ff; color:#185FA5; font-weight:500; border:0.5px solid #B5D4F4; }
+.custom-section { background:#fff; border:0.5px solid rgba(0,0,0,.1); border-radius:12px; margin-bottom:1.25rem; overflow:hidden; }
+.custom-section-head { display:flex; align-items:center; gap:8px; padding:13px 20px; border-bottom:0.5px solid rgba(0,0,0,.08); font-size:14px; font-weight:500; background:#f8f9fa; color:#495057; }
+.custom-section-head i { font-size:15px; opacity:.7; }
+.custom-section-body { padding:20px; }
+.custom-form-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:16px; }
+.custom-form-group { display:flex; flex-direction:column; gap:6px; }
+.custom-label { font-size:13px; font-weight:500; color:#212529; }
+.custom-label small { font-weight:400; color:#6c757d; }
+.custom-form-group .form-control { font-size:14px; border-radius:8px; border:0.5px solid rgba(0,0,0,.2); }
+.custom-color-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:16px; }
+.custom-color-row { display:flex; align-items:center; gap:10px; }
+.custom-color-swatch { width:38px; height:38px; border-radius:8px; border:0.5px solid rgba(0,0,0,.15); overflow:hidden; flex-shrink:0; cursor:pointer; }
+.custom-color-swatch input[type="color"] { width:54px; height:54px; border:none; background:none; cursor:pointer; margin:-8px; }
+.custom-color-hex { flex:1; height:38px; padding:0 12px; border-radius:8px; border:0.5px solid rgba(0,0,0,.2); font-size:13px; font-family:monospace; }
+.custom-image-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:16px; }
+.custom-image-card { border:0.5px solid rgba(0,0,0,.1); border-radius:12px; overflow:hidden; background:#fff; }
+.custom-image-card-head { padding:12px 14px; border-bottom:0.5px solid rgba(0,0,0,.08); background:#f8f9fa; }
+.custom-image-card-head .label { font-size:13px; font-weight:500; color:#212529; }
+.custom-image-card-head .hint { font-size:11px; color:#6c757d; margin-top:2px; }
+.custom-image-preview { height:100px; display:flex; align-items:center; justify-content:center; background:#f1f3f5; border-bottom:0.5px solid rgba(0,0,0,.08); }
+.custom-image-preview img { max-height:72px; max-width:90%; object-fit:contain; }
+.custom-image-card-foot { padding:12px 14px; }
+.custom-image-card-foot .form-control { font-size:12px; }
+.custom-path { font-size:11px; color:#6c757d; margin-top:6px; font-family:monospace; word-break:break-all; padding:5px 8px; background:#f8f9fa; border-radius:4px; border:0.5px solid rgba(0,0,0,.08); }
+.custom-actions { display:flex; align-items:center; justify-content:flex-end; gap:10px; padding:20px 0 4px; }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="custom-page">
+
+    <nav class="custom-breadcrumb">
+        <i class="bi bi-house-door" style="font-size:14px;"></i>
+        <a href="{{ path('app_dashboard') }}">Tableau de bord</a>
+        <span class="sep">›</span>
+        <span class="current">Personnalisation</span>
+    </nav>
+
+    <div class="custom-page-header">
+        <h1 class="custom-page-title">
+            <span class="custom-title-icon">
+                <i class="bi bi-palette-fill" style="color:#534AB7;font-size:16px;"></i>
+            </span>
+            Personnalisation de l'interface
+        </h1>
+        <span class="custom-badge-admin">Admin uniquement</span>
+    </div>
+
+    {% for message in app.flashes('success') %}
+    <div class="alert alert-success d-flex align-items-center gap-2 mb-4 py-3" style="border-radius:8px;font-size:14px;">
+        <i class="bi bi-check-circle-fill"></i>
+        {{ message }}
+        <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+
+    <form method="POST" action="{{ path('app_customization_update') }}" enctype="multipart/form-data">
+
+        {% if grouped.text is defined %}
+        <div class="custom-section">
+            <div class="custom-section-head">
+                <i class="bi bi-type"></i> Textes
+            </div>
+            <div class="custom-section-body">
+                <div class="custom-form-grid">
+                {% for config in grouped.text %}
+                    <div class="custom-form-group">
+                        <label class="custom-label">
+                            {{ config.label }}
+                            {% if config.description %}
+                                <small>— {{ config.description }}</small>
+                            {% endif %}
+                        </label>
+                        <input type="text"
+                               class="form-control"
+                               name="config_{{ config.configKey }}"
+                               value="{{ config.configValue }}">
+                    </div>
+                {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+ 
+
+        {% if grouped.image is defined %}
+        <div class="custom-section">
+            <div class="custom-section-head">
+                <i class="bi bi-image"></i> Images &amp; Logos
+            </div>
+            <div class="custom-section-body">
+                <div class="custom-image-grid">
+                {% for config in grouped.image %}
+                    <div class="custom-image-card">
+                        <div class="custom-image-card-head">
+                            <div class="label">{{ config.label }}</div>
+                            {% if config.description %}
+                                <div class="hint">{{ config.description }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="custom-image-preview">
+                            <img src="{{ asset(config.configValue) }}"
+                                 class="img-preview-{{ config.configKey }}"
+                                 alt="{{ config.label }}"
+                                 onerror="this.style.opacity='.2'">
+                        </div>
+                        <div class="custom-image-card-foot">
+                            <input type="hidden"
+                                   name="config_{{ config.configKey }}"
+                                   value="{{ config.configValue }}">
+                            <input type="file"
+                                   class="form-control form-control-sm"
+                                   name="image_{{ config.configKey }}"
+                                   accept="image/*"
+                                   onchange="previewImg(this, '.img-preview-{{ config.configKey }}')">
+                            <div class="custom-path">{{ config.configValue }}</div>
+                        </div>
+                    </div>
+                {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="custom-actions">
+            <a href="{{ path('app_dashboard') }}" class="btn btn-outline-secondary btn-sm px-4">
+                <i class="bi bi-x-circle me-1"></i>Annuler
+            </a>
+            <button type="submit" class="btn btn-primary btn-sm px-4">
+                <i class="bi bi-save me-1"></i>Enregistrer les modifications
+            </button>
+        </div>
+
+    </form>
+</div>
+
+<script>
+function previewImg(input, selector) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => document.querySelector(selector).src = e.target.result;
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+document.querySelectorAll('input[type="color"]').forEach(picker => {
+    const key = picker.dataset.key;
+    const swatch = document.getElementById('swatch_' + key);
+    const hex = document.getElementById('hex_' + key);
+    picker.addEventListener('input', () => {
+        if (swatch) swatch.style.background = picker.value;
+        if (hex) hex.value = picker.value;
+    });
+    if (hex) hex.addEventListener('input', () => {
+        const v = hex.value.trim();
+        if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+            picker.value = v;
+            if (swatch) swatch.style.background = v;
+        }
+    });
+});
+</script>
+{% endblock %}

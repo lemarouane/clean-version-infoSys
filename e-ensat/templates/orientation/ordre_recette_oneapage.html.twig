@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html  lang="fr">
+  <head>
+    <title>Ordre de Recette</title>
+    <meta charset="utf-8">
+    
+  </head>
+  <style type="text/css">
+    h1{
+      font-size: 22px;
+
+    }
+    p{
+      
+      
+    }
+    
+    .right {
+      text-align: right;
+      margin-right: 1em;
+    }
+
+    .center {
+      text-align: center;
+    }
+    .left {
+      text-align: left;
+      margin-left: 1em;
+    }
+    table {
+      font-family : "Times New Roman", Arial, Verdana, Sans-serif;
+      margin: 25px;
+
+    }
+
+    table, th, td {
+      font-size:14px;
+      padding-right: 5px;
+      padding-left: 5px;
+      border-collapse: separate;
+      border-spacing: 0 15px;
+      white-space: nowrap;
+      margin-right:30px;
+    }
+
+    .table1 {
+      border-collapse: collapse;
+      
+    }
+    .table1 table , th, td {
+        border : 1px  gray;
+    }
+ .wide-height{
+  height: 300px;
+ }
+
+ 
+
+    .double-border{
+        border-style: double;
+        padding-left: 50px;
+        padding-right: 50px;
+        font-size: 18px;
+    }
+
+    .border-dotted{
+        border-style: dotted;
+        padding-left:50px;
+        padding-right: 50px;
+       
+    }
+
+    .container {
+      font-family: "Times New Roman", Arial, Verdana, Sans-serif;
+      font-size: 22px;
+      width: 90%;
+      height: 100px;
+      display: flex;
+      text-align: justify;
+      justify-content: center;
+    }
+
+    .child {
+      
+      
+    }
+
+  </style> 
+  <body>
+  {# 
+    <div class="left">
+      <h3>UNIVERSITE ABDELMALEK ESSADI</h3>
+      <h3>ECOLE NATIONALE DES SCIENCES APPLIQUEES</h3>
+      <h3>TANGER</h3>
+    </div>
+
+    <table width="100%" height="30px" >
+        <tr>
+            <td>
+            </td>
+            <td style="border: 3px double gray; float: right;"width="13%" height="20px">
+                 EXERCISE/{{annee}}
+            </td>
+        </tr>   
+    </table>
+
+    <div class="container">
+      <div  style="text-align: center;font-weight: bold; ">
+        ORDRE DE RECETTE
+      </div>
+    </div>
+
+    
+
+    <div class="left" style="margin-top:-50px;">
+        <div style="float: left;">
+            c/c : 7020602
+        </div>
+    </div>
+<br><br>
+
+    <div class=" border-dotted" style="margin: 0 18% 0 11% ;">
+        <div>
+
+            <div  style="display:inline; " >CODE CGNC : </div>
+            <div  style="display: inline;  margin-right: 0%; float: right;" >NATURE RECETTE : </div> 
+            <br><br>
+
+     
+            <div class="center"> DROITS PERCUS AU TITRE DE LA FORMATION CONTINUE</div>
+    
+        </div>
+    </div>
+<br>
+    <div class="container">
+        <div  style="text-align: center; font-weight: bold; ">
+        </div>
+    </div> #}
+
+    <div>
+        <table class='table1' height="350px;" style="margin-top:60px;">
+           {#  <tr>
+                
+                <th class="border-dotted">Filiére F.C.</th>
+                <th class="border-dotted">Résponsable</th>
+                <th class="border-dotted">Bénificiaire</th>
+                <th class="border-dotted">Tiers</th>
+                <th class="border-dotted">Tranche</th>
+                <th class="border-dotted">Montants (DH) </th>
+                <th class="border-dotted">Mode paiement</th>
+            
+            </tr> #}
+         
+           
+
+
+    {% for p in list_paiements %}
+    <tr>
+              <td class="border-dotted">{{p["codeApo"]}} | Pr.{{p["nom"]}}  {{p["prenom"]}} | T{{p["tranche"]}} | RP:{{p["numRP"]}} </td>
+              <td class="border-dotted">{{ p["etu_nom"]}} {{p["etu_prenom"]}} {% if p["tiers"] is not null %} | Payé par: {{p["tiers"]}} {% endif %} </td>  </td> 
+              <td  class="border-dotted">{{p["datePaiement"]|date('d/m/Y')}} </td> 
+              <td  class="border-dotted">{{p["montant"]}}</td> 
+
+    </tr>   
+  {% endfor %}
+
+
+                
+
+          
+
+
+
+
+
+
+
+
+
+
+            <tr height="50px">
+                <th  class="border-dotted">TOTALE </th>
+                <td class="border-dotted" style="text-align:center" colspan="5"> {{montant_num}} DH </td>
+
+            </tr>
+
+
+
+        </table>
+
+      <div id="montant_char"  style="text-align: center; ">
+   le présent ordre de recette est arrèté à la somme <br>
+  <span style="font-weight:bold;">  {{montant_w|capitalize}} Dirhams {% if montant_f_num !=  0 %} et {{montant_f|capitalize}} {% if montant_f_num == 1 %} Centime {% else %} Centimes {% endif %} {% endif %}</span><br>
+  ci-dessus est délivré par nous , Sous Ordonateur de l'ENSAT<br>
+
+
+      </div>
+     
+    </div>
+   
+   
+   
+
+    
+ {#    <div class="container">
+      <div  style="text-align: center; ">
+  le présent ordre de recette est arrèté à la somme<br>
+  ci-dessus est délivré par nous , Sous Ordonateur de l'ENSAT
+      </div>
+    </div>
+
+   
+     <div class="container">
+      <div  style="text-align: center; ">
+
+      </div>
+    </div>
+
+
+
+
+  
+  
+    <div>
+      <div style="width: 100% ; font-weight:bold;margin-top: 10px;">
+                
+        <div style="width:58%; display:inline-block; text-justify: inter-word;font-size: 22px;">
+          <u>Le Sous-Ordonateur</u>
+        </div>
+        <div style="width:40%; display:inline-block;text-align:right; text-justify: inter-word;font-size: 22px; "><u>Fondé de Pouvoir</u></div>
+      </div>
+    </div>
+
+
+  <div class="container">
+      <div  style="text-align: center; font-weight: bold;">
+       Emis à Tanger, Le  
+        
+      </div>
+    </div> #}
+
+  </body>
+  
+</html>

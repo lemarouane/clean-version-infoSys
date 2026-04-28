@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=794, initial-scale=1.0">
+    <title>Soutenance d'Habilitation Universitaire</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Times+New+Roman:ital,wght@0,400;0,700;1,400&display=swap');
+        
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 794px; /* A4 width at 96 DPI */
+            height: 1123px; /* A4 height at 96 DPI */
+            background-color: white;
+            overflow: hidden; /* Prevent overflow that might cause extra pages */
+        }
+        
+        .container {
+            width: 794px;
+            height: 1123px;
+            background-color: white;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            padding: 25px; /* Inner padding for 25px inset */
+            overflow: hidden; /* Prevent overflow that might cause extra pages */
+        }
+        
+        .content-wrapper {
+            padding: 40px; /* Reduced padding to ensure logos fit */
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+            max-height: 1073px; /* 1123px - 50px (top+bottom padding) */
+            overflow: hidden; /* Prevent overflow that might cause extra pages */
+        }
+        
+        .header {
+            display: block; /* Fallback to block layout for wkhtmltopdf compatibility */
+            margin-bottom: 25px;
+            width: 100%;
+            min-height: 130px;
+            overflow: hidden;
+        }
+        
+        .logo-left, .logo-right {
+            width: 150px; /* Reduced width to fit */
+            height: 130px;
+            display: inline-block;
+        }
+        
+        .logo-left {
+            float: left; /* Position on left */
+        }
+        
+        .logo-right {
+            float: right; /* Position on right */
+        }
+        
+        .logo-left img {
+            height: 130px;
+            width: auto;
+            max-width: 100%;
+        }
+        
+        .logo-right img {
+            height: 100px;
+            width: auto;
+            max-width: 100%;
+        }
+        
+        .main-title {
+            text-align: center;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            line-height: 1.2;
+            padding: 10px;
+            clear: both; /* Clear floats from header */
+        }
+        
+        .presenter {
+            text-align: center;
+            margin-bottom: 5px;
+            flex-grow: 0;
+            padding: 10px;
+        }
+        
+        .presenter-intro {
+            font-size: 18px;
+            margin-bottom: 7px;
+        }
+        
+        .presenter-name {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+        
+        .presenter-title {
+            font-size: 18px;
+            margin-bottom: 25px;
+        }
+        
+        .theme {
+            text-align: center;
+            margin-bottom: 10px;
+            flex-grow: 0;
+            padding: 10px;
+        }
+        
+        .theme-intro {
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+        
+        .theme-title {
+            font-size: 20px;
+            color: #0074d7;
+            margin-bottom: 5px;
+            line-height: 1.4;
+            font-family: 'Times New Roman', serif;
+            font-weight: bold;
+            padding: 10px;
+        }
+        
+        .discipline {
+            text-align: center;
+            margin-bottom: 10px;
+            flex-grow: 0;
+            padding: 10px;
+        }
+        
+        .discipline-line {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        
+        .discipline-label, .speciality-label {
+            font-weight: bold;
+            text-decoration: underline;
+        }
+        
+        .date-location {
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 10px;
+            line-height: 1.5;
+            flex-grow: 0;
+            max-width: 80%;
+            margin-left: auto;
+            margin-right: auto;
+            padding: 10px;
+        }
+        
+        .jury {
+            width: 100%;
+            margin: 0px 30px;
+            border-collapse: collapse;
+            padding: 10px;
+        }
+        
+        .jury tr {
+            height: 20px; /* Reduced from 34px */
+        }
+        
+        .jury td {
+            font-size: 16px;
+            padding: 8px 20px; /* Reduced vertical padding from 12px to 8px */
+            vertical-align: top;
+        }
+        
+        .jury-name {
+            font-weight: bold;
+        }
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 35px;
+            right: 35px;
+            bottom: 35px;
+            left: 35px;
+            border: 1px solid #000;
+            pointer-events: none;
+        }
+        
+        /* Empêcher les sauts de page dans le PDF */
+        .container, .content-wrapper {
+            page-break-after: avoid !important;
+            break-after: avoid !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="content-wrapper">
+<div class="header">
+    <div class="logo-left">
+        <img src="{{ uaeFDImageSrc }}" alt="Université Abdelmalek Essaadi">
+    </div>
+    <div class="logo-right">
+        <img src="{{ ensaImageSrc }}" alt="ENSA Tanger">
+    </div>
+</div>
+            
+            <div class="main-title">
+                SOUTENANCE D'HABILITATION<br>
+                UNIVERSITAIRE
+            </div>
+            
+            <div class="presenter">
+                <div class="presenter-intro">Présentée par</div>
+                <div class="presenter-name">{{ soutenance.nom|upper }} {{ soutenance.prenom|upper }}</div>
+                <div class="presenter-title">Professeur de l'Enseignement Supérieur à l'ENSA de Tanger</div>
+            </div>
+            
+            <div class="theme">
+                <div class="theme-intro">Sous le thème :</div>
+                <div class="theme-title">« {{ soutenance.theme|default('N/A') }} »</div>
+            </div>
+            
+            <div class="discipline">
+                <div class="discipline-line"><span class="discipline-label">Discipline :</span> {{ soutenance.discipline|default('N/A') }}</div>
+                <div class="discipline-line"><span class="speciality-label">Spécialité :</span> {{ soutenance.specialite|default('N/A') }}</div>
+            </div>
+            
+            <div class="date-location">
+                {% if soutenance.date %}
+                    {% set french_months = {
+                        'January': 'Janvier',
+                        'February': 'Février',
+                        'March': 'Mars',
+                        'April': 'Avril',
+                        'May': 'Mai',
+                        'June': 'Juin',
+                        'July': 'Juillet',
+                        'August': 'Août',
+                        'September': 'Septembre',
+                        'October': 'Octobre',
+                        'November': 'Novembre',
+                        'December': 'Décembre'
+                    } %}
+                    Le {{ soutenance.date|date('d') }} {{ french_months[soutenance.date|date('F')] }} {{ soutenance.date|date('Y') }} à {{ soutenance.startHour|replace({':': 'h'}) }} à la Salle de Conférences Pr Otman Filali<br>Meknassi de l'ENSA de Tanger, devant le jury composé de :
+                {% else %}
+                    Date non spécifiée à la Salle de Conférences Pr Otman Filali<br>Meknassi de l'ENSA de Tanger, devant le jury composé de :
+                {% endif %}
+            </div>
+            
+            <table class="jury">
+                {% for jury in jury_members %}
+                    <tr>
+                        <td class="jury-name">Pr. {{ jury.juryNomFr }} {{ jury.juryPrenomFr }}</td>
+                        <td>{{ jury.etablissement|default('N/A') }}</td>
+                        <td>{{ jury.roleJury|join('/')|default('N/A') }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="3">Aucun membre du jury spécifié</td>
+                    </tr>
+                {% endfor %}
+                {% if jury_members|length < 10 %}
+                    {% for i in 1..(10 - jury_members|length) %}
+                        <tr>
+                            <td> </td>
+                            <td> </td>
+                            <td> </td>
+                        </tr>
+                    {% endfor %}
+                {% endif %}
+            </table>
+        </div>
+    </div>
+</body>
+</html>

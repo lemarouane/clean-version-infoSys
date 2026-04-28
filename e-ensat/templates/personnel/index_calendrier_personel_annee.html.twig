@@ -1,0 +1,66 @@
+
+{% extends 'template.html.twig' %}
+
+{% block title %}{{'list_personel_cal'|trans}}{% endblock %}
+
+{% block body %}
+
+
+				<!--breadcrumb-->
+				  <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
+        <div class="breadcrumb-title pe-3">{{'titles.histo'|trans}}</div>
+              <div class="ps-3">
+                <nav aria-label="breadcrumb">
+                  <ol class="breadcrumb mb-0 p-0">
+                    <li class="breadcrumb-item"><a href="javascript:;"><i class="bi bi-calendar-week"></i></a></li>
+                        <li class="breadcrumb-item active" aria-current="page">{{'list_personel_cal'|trans}} {{'pour_annee_exerc'|trans}} <span class="span_annee" style="color:red;font-weight:bold;"></span></li>
+                  </ol>
+                </nav>
+              </div>
+         </div>
+				<hr/>  
+	<div class="card">
+		<div class="card-body">
+				{% include "flaches.html.twig" %}
+
+<div class="table-responsive">
+
+
+  <div class="col-12 col-lg-3 col-6 col-md-3">
+  <label for="annee">{{'select_annee_exerc'|trans}}</label>
+           <select class="form-select" name="annee" id="annee_select" >
+    {% set annee_exerc = "now"|date("Y") %}
+    {% for year in (annee_exerc - 20)..annee_exerc %}
+        <option value="{{ year }}" >{{ year }}</option>
+    {% endfor %}
+</select>
+
+
+  </div>
+
+
+  
+						
+						</div>
+          
+ 
+					</div>
+
+
+
+
+				</div>
+         <a class="btn btn btn-primary px-4" style="margin:5px;" href="{{ app.request.headers.get('referer') }}">  {{'back'|trans}} </a> 
+   <a id="perso_excel" class=" cal_url btn btn btn-success px-4">  {{'telecharger_excel_cal_perso'|trans}} </a>
+   
+ 
+
+
+{% endblock %}
+
+{% block javascripts %}
+    {{parent()}}
+        {{ encore_entry_script_tags('cal_perso_annee') }} 
+
+
+{% endblock %}
